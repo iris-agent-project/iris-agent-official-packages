@@ -67,12 +67,14 @@ def web_search(query, limit=5):
 @tool("web_extract")
 def web_extract(urls):
     pages = [page(url) for url in urls]
-    log.event("extract.answered", pages=len(pages), failed=sum(1 for one in pages if one["error"]))
+    log.event("extract.answered", pages=len(pages), failed=sum(1 for one in pages if "error" in one))
     return {"pages": pages}
 
 
 def page(url):
-    """One page: its text, or the code that says why it wasn't read."""
+    """One page: its text, or the code that says why it wasn't read. A page
+    read has no error field: a runtime may take a result naming "error" for a
+    failed call."""
     if not url.startswith(("http://", "https://")):
         return unread(url, "bad-url")
     answer = http.post(SCRAPE, json={"url": url, "formats": ["markdown"]})
@@ -97,7 +99,6 @@ def page(url):
         "title": text(title, LONGEST_TITLE),
         "content": markdown[:LONGEST_PAGE],
         "cut": len(markdown) > LONGEST_PAGE,
-        "error": "",
     }
 
 
