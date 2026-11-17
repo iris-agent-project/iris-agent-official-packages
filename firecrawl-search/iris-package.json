@@ -1,10 +1,10 @@
 {
-  "id": "search",
+  "id": "firecrawl-search",
   "version": "1.0.2",
   "sdk": "0.1",
-  "name": "Search",
+  "name": "Firecrawl search",
   "maker": "Iris",
-  "summary": "Searches the web and reads pages, through Firecrawl.",
+  "summary": "Searches the web and reads pages through Firecrawl, with the account's own key, for heavier use.",
   "kind": "service",
   "provides": "search",
   "reaches": [
@@ -65,7 +65,7 @@
       },
       "effect": "read",
       "idempotent": true,
-      "permission": "search.web_search",
+      "permission": "firecrawl-search.web_search",
       "requirements": ["firecrawl"],
       "budget": 10,
       "community": {"role": "asks", "mode": "standing"}
@@ -113,7 +113,7 @@
       },
       "effect": "read",
       "idempotent": true,
-      "permission": "search.web_extract",
+      "permission": "firecrawl-search.web_extract",
       "requirements": ["firecrawl"],
       "budget": 10,
       "community": {"role": "asks", "mode": "standing"}

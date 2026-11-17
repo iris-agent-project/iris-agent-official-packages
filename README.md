@@ -6,7 +6,7 @@ The Iris project writes this repository. Each package is one folder:
 
 | Folder | Package |
 |---|---|
-| [`search`](search/iris-package.json) | Search: the tools `web_search` and `web_extract`, through Firecrawl |
+| [`firecrawl-search`](firecrawl-search/iris-package.json) | Firecrawl search: the tools `web_search` and `web_extract` through Firecrawl, with the account's own key, for heavier use |
 
 ## How a package reaches an instance
 
@@ -21,7 +21,7 @@ A package is its folder at one commit, with no archive. Nothing is built, and no
 You check a package with the Iris SDK's conformance run, which proves the package against a fake of each service it reaches. With the SDK installed, run this command from the repository's top:
 
 ```sh
-iris-sdk check search
+iris-sdk check firecrawl-search
 ```
 
 ## Licence

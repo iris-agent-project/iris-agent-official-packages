@@ -1,4 +1,4 @@
-"""The Search package's program: web_search and web_extract, through Firecrawl.
+"""The Firecrawl search package's program: web_search and web_extract.
 
 The declaration beside this folder, iris-package.json, says what each tool
 takes and gives back. This file holds the function behind each. A request
