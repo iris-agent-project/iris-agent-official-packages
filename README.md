@@ -7,6 +7,7 @@ The Iris project writes this repository. Each package is one folder:
 | Folder | Package |
 |---|---|
 | [`firecrawl-search`](firecrawl-search/iris-package.json) | Firecrawl search: the tools `web_search` and `web_extract` through Firecrawl, with the account's own key, for heavier use |
+| [`google`](google/iris-package.json) | Google: tools that read and change events in Google Calendar and tasks in Google Tasks, with the account's own Google account |
 
 ## How a package reaches an instance
 
