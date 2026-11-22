@@ -1,5 +1,5 @@
 {
-  "fakes": {"www.googleapis.com": "google-calendar", "tasks.googleapis.com": "google-tasks"},
+  "fakes": {"www.googleapis.com": "fakes/calendar.py", "tasks.googleapis.com": "fakes/tasks.py"},
   "calls": {
     "calendar_read_events": [
       {"from": "2026-11-23T00:00:00-05:00", "until": "2026-11-30T00:00:00-05:00"},

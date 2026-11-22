@@ -19,10 +19,16 @@ A package is its folder at one commit, with no archive. Nothing is built, and no
 
 ## Check a package
 
-You check a package with the Iris SDK's conformance run, which proves the package against a fake of each service it reaches. With the SDK installed, run this command from the repository's top:
+You check a package with the Iris SDK's conformance run, which proves the package against a fake of each service it reaches. The SDK carries no fake of any service: each package brings its own, in its folder's `fakes/`, and its `conformance.json` names them. With the SDK installed, run this command from the repository's top:
 
 ```sh
 iris-sdk check firecrawl-search
+```
+
+The tests in `tests/` go further than the run: they test each package's program and each of its fakes, and run each package's conformance run. They aren't part of any package. To run them, run this command from the repository's top with the release's Python, 3.14, and the SDK installed:
+
+```sh
+python3.14 -m unittest discover -s tests -t .
 ```
 
 ## Licence

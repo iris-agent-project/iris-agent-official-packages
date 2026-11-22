@@ -1,5 +1,5 @@
 {
-  "fakes": {"api.firecrawl.dev": "firecrawl"},
+  "fakes": {"api.firecrawl.dev": "fakes/firecrawl.py"},
   "calls": {
     "web_search": [
       {"query": "iris flowers", "limit": 3},
