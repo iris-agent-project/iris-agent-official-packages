@@ -179,7 +179,12 @@ class Google(unittest.TestCase):
         self.assertEqual(post("/revoke", {"token": token})[0], 200)
         status, _, body = post("/revoke", {"token": token})
         self.assertEqual((status, body["error"]), (400, "invalid_token"))
-        self.assertEqual(post("/revoke", {"token": "nonsense"})[0], 400)
+        # A token the fake didn't make is taken once, as the conformance run's own is, and the one the run
+        # has refused never is.
+        self.assertEqual(post("/revoke", {"token": "conformance-refresh-token"})[0], 200)
+        self.assertEqual(post("/revoke", {"token": "conformance-refresh-token"})[0], 400)
+        self.assertEqual(post("/revoke", {"token": "refused-refresh-token"})[0], 400)
+        self.assertEqual(post("/revoke", {"token": "has space"})[0], 400)
 
     def test_the_es256_arithmetic_is_the_curves(self):
         secret = 0xC9AFA9D845BA75166B5C215767B1D6934E50C3DB36E89B127B8A622B120F6721

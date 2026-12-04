@@ -2,6 +2,9 @@
 token address, as the OAuth 2.0 and DPoP references and the relay's contract
 give them:
 
+    GET   /google/start          the relay's start page (the publisher's host):
+                                 it sends the browser on to the sign-in
+                                 address its fragment holds
     GET   /o/oauth2/v2/auth      the sign-in page (accounts.google.com): the
                                  account's browser asks for a code
     POST  /token                 Google's token address (oauth2.googleapis.com)
@@ -256,9 +259,18 @@ def _make_refresh(user, generation, jkt):
     return "1//0Fake-" + _b64(json.dumps({"u": user, "g": generation, "k": jkt}, separators=(",", ":")).encode("utf-8"))
 
 
+REFUSED_REFRESH_TOKEN = "refused-refresh-token"
+
+
 def _read_refresh(token):
+    """A refresh token's family, or None for one that is none. A token this
+    fake didn't make, such as the conformance run's own, is a token of a
+    verified account that no key was given to, but the one the run has
+    refused."""
     try:
         if not token.startswith("1//0Fake-"):
+            if token and token != REFUSED_REFRESH_TOKEN and token.isascii() and token.isprintable() and " " not in token:
+                return {"u": "conformance@example.com", "g": 0, "k": None}
             return None
         held = json.loads(_unb64(token[len("1//0Fake-"):]))
         return held if sorted(held) == ["g", "k", "u"] else None
@@ -360,7 +372,7 @@ def _google_token(form, dpop):
     user = refresh["u"]
     if refresh["g"] != held.generation.get(user, 0):
         return _oauth_error(400, "invalid_grant", "Token has been expired or revoked.")
-    if refresh["k"] != jkt:
+    if refresh["k"] is not None and refresh["k"] != jkt:
         return _oauth_error(400, "invalid_dpop_proof", "The proof's key isn't the token's.")
     traits = _account(user)
     out = {"access_token": _access(user), "expires_in": 3599, "token_type": "Bearer"}
@@ -434,6 +446,14 @@ def answer(method, path, headers, body):
     where = target.path
     if where == "/o/oauth2/v2/auth" and method == "GET":
         return _authorize(target.query)
+    if where == "/google/start" and method == "GET":
+        # The relay's start page: it sends the browser on to the sign-in address in its fragment, which a
+        # browser would then do, and the answer is what the provider's return then carries.
+        given = dict(parse_qsl(target.fragment, keep_blank_values=True))
+        address = urlsplit(given.get("authorize", ""))
+        if sorted(given) != ["authorize", "return"] or address.path != "/o/oauth2/v2/auth":
+            return _oauth_error(400, "invalid_request", "Start again from Iris:")
+        return _authorize(address.query)
     if where == "/v1/google/token":
         if method != "POST":
             return _oauth_error(405, "invalid_request", "POST only.", {"iris-relay": "refused", "allow": "POST"})

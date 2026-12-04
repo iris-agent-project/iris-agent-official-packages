@@ -214,7 +214,10 @@ class TheConformanceRun(unittest.TestCase):
     def test_it_passes(self):
         report = conformance.check(GOOGLE)
         self.assertTrue(report["ok"], report)
-        self.assertEqual(base.step(report, "broker")["names"], "www.googleapis.com, tasks.googleapis.com")
+        self.assertEqual(base.step(report, "broker")["names"], "www.googleapis.com, tasks.googleapis.com, link.iris-agent-cloud.invalid, oauth2.googleapis.com")
+        for name, code in (("sign-in", "connected"), ("renewal", "renewed"), ("wake", "renewed"), ("refused-renewal", "marked"),
+                           ("disconnect", "forgotten")):
+            self.assertEqual(base.step(report, name)["code"], code, name)
         tools = [tool["name"] for tool in base.declared(GOOGLE)["tools"]]
         self.assertEqual(base.step(report, "tools")["names"], ", ".join(tools))
         # Each example, and one made-up input for each of the seven tools.

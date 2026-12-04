@@ -150,7 +150,7 @@ class Start(Case):
         self.assertEqual(self.store.begun, 0)
 
     def test_a_start_page_that_isnt_one_segment_is_refused_and_the_sign_in_given_up(self):
-        google = signin.Google(self.surface, self.net, dict(d.OAUTH2, redirect="https://link.iris-agent-cloud.invalid/a/b"),
+        google = signin.Google(self.surface, self.net, {k: v for k, v in dict(d.OAUTH2, redirect="https://link.iris-agent-cloud.invalid/a/b").items() if k != "start"},
                                d.NEEDS)
         self.under(self.store.connect())
         with self.assertRaises(signin.ActRefusal):

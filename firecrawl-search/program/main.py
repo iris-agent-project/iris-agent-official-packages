@@ -2,10 +2,10 @@
 
 The declaration beside this folder, iris-package.json, says what each tool
 takes and gives back. This file holds the function behind each. A request
-goes to the worker's broker, which adds the Firecrawl key, so the program
-never holds it. Nothing here logs or raises a query, a URL or a page's text.
+asks Iris for the account's Firecrawl key for its call and sends it at its
+declared place, through the worker's broker. Nothing here logs or raises a query, a URL or a page's text.
 """
-from iris_sdk import Failure, http, log, serve, tool
+from iris_sdk import Failure, credentials, http, log, serve, tool
 
 SEARCH = "https://api.firecrawl.dev/v2/search"
 SCRAPE = "https://api.firecrawl.dev/v2/scrape"
@@ -43,7 +43,7 @@ def text(value, longest):
 
 @tool("web_search")
 def web_search(query, limit=5):
-    answer = http.post(SEARCH, json={"query": query, "limit": limit})
+    answer = http.post(SEARCH, json={"query": query, "limit": limit}, headers=credentials.get().headers())
     if answer.status != 200:
         raise Failure(refusal(answer.status))
     data = read(answer).get("data")
@@ -77,7 +77,7 @@ def page(url):
     failed call."""
     if not url.startswith(("http://", "https://")):
         return unread(url, "bad-url")
-    answer = http.post(SCRAPE, json={"url": url, "formats": ["markdown"]})
+    answer = http.post(SCRAPE, json={"url": url, "formats": ["markdown"]}, headers=credentials.get().headers())
     if answer.status != 200:
         return unread(url, "not-found" if answer.status == 404 else refusal(answer.status))
     try:

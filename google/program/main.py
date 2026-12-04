@@ -2,14 +2,21 @@
 
 The declaration beside this folder, iris-package.json, says what each tool
 takes and gives back, and which need each belongs to. This file holds the
-function behind each. A request goes to the worker's broker, which holds it
-to the addresses declared under the tool's need and adds the access token of
-the account's Google connection, so the program never holds a token. Nothing
+function behind each. A tool asks Iris for the access token of the account's
+Google connection for its call, and sends it at its declared place; the
+worker's broker holds the request to the addresses declared under the tool's
+need. The account's sign-in, its renewal and its disconnect are the program's
+own, in signin.py. Nothing
 here logs or raises an event's or a task's text.
 """
 from urllib.parse import quote, urlencode
 
-from iris_sdk import Failure, http, log, serve, tool
+import json
+import os
+
+from iris_sdk import ActFailure, Failure, connect, credentials, disconnect, finish, http, log, renew, serve, tool
+
+import signin
 
 CALENDAR = "https://www.googleapis.com/calendar/v3/calendars/"
 TASKS = "https://tasks.googleapis.com/tasks/v1/"
@@ -51,7 +58,8 @@ def segment(value):
 def call(method, url, account=None, json=None):
     """One request to Google through the broker, and its JSON answer, an object."""
     try:
-        answer = http.request(method, url, json=json, connection=account)
+        held = credentials.get(connection=account)
+        answer = http.request(method, url, json=json, headers=held.headers())
     except ValueError:
         # The library refuses only an account's address that no connection's label can be, such as one longer
         # than 254 characters: no Google account of that address is connected.
@@ -232,6 +240,47 @@ def tasks_change_task(id, **given):
     body = call("PATCH", tasks_of(given.get("list")) + "/" + segment(id) + "?fields=id", given.get("account"), change)
     log.event("tasks.changed")
     return {"id": text(body.get("id"), LONGEST_ID)}
+
+
+def google():
+    """Google's sign-in, over the SDK's own credentials and HTTP, read from this package's declaration."""
+    folder = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    with open(os.path.join(folder, "iris-package.json"), "rb") as held:
+        declared = json.loads(held.read().decode("utf-8"))
+    return signin.Google(credentials, http, signin.oauth2_of(declared), signin.permissions_of(declared))
+
+
+SIGN_IN = google()
+
+
+def acting(act):
+    """An act, with the sign-in's refusals as the SDK's failure."""
+    def run(*arguments, **given):
+        try:
+            return act(*arguments, **given)
+        except signin.ActRefusal as refused:
+            raise ActFailure(refused.code, refused.provider, refused.description) from None
+    return run
+
+
+@connect
+def connecting(origin):
+    return acting(SIGN_IN.connect)(origin)
+
+
+@finish
+def finishing(state, code=None, error=None, description=None):
+    acting(SIGN_IN.finish)(state, code=code, error=error, description=description)
+
+
+@disconnect
+def disconnecting():
+    acting(SIGN_IN.disconnect)()
+
+
+@renew
+def renewing():
+    SIGN_IN.renew()
 
 
 serve()

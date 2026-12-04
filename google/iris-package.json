@@ -10,11 +10,13 @@
   "reaches": [],
   "requirements": [
     {"id": "google", "requires": "credential", "kind": "oauth2", "needed": true, "moment": "use", "appKey": "publisher",
+     "place": {"kind": "bearer"},
      "oauth2": {
        "authorize": "https://accounts.google.com/o/oauth2/v2/auth",
        "token": "https://oauth2.googleapis.com/token",
        "revoke": "https://oauth2.googleapis.com/revoke",
        "redirect": "https://link.iris-agent-cloud.invalid/google",
+       "start": "https://link.iris-agent-cloud.invalid/google/start",
        "clientId": "000000000000-not-yet-registered.apps.googleusercontent.com",
        "identity": ["openid", "email"],
        "binding": "dpop",

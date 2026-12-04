@@ -2,7 +2,8 @@
 
 Where each package is, a fake of a package's own loaded as the conformance
 run loads it, and a package's program started in a view like a worker's,
-behind the SDK's stand-in for the worker's broker. The tests need the Iris
+behind the SDK's stand-ins for the worker's broker and for Iris's add-on
+credentials part. The tests need the Iris
 SDK to import, and a program starts only on the Python the SDK's definition
 names: a test that starts one is skipped on any other.
 """
@@ -14,6 +15,7 @@ import unittest
 
 from iris_sdk_dev import conformance
 from iris_sdk_dev import definition
+from iris_sdk_dev import fake_part
 from iris_sdk_dev import folder as package_folder
 from iris_sdk_dev import standin_broker
 from iris_sdk_dev import view
@@ -64,17 +66,27 @@ class Started(object):
         entries, chosen = accepted
         contents = {entry.path.decode("utf-8"): entry.content() for entry in entries}
         declaration = json.loads(contents["iris-package.json"].decode("utf-8"))
-        self.broker = standin_broker.Broker(standin_broker.addresses(declaration), fakes)
+        self.broker = standin_broker.Broker(standin_broker.addresses(declaration), fakes, standin_broker.place_of(declaration))
         case.addCleanup(self.broker.close)
+        self.part = fake_part.Part(declaration, self.broker)
+        case.addCleanup(self.part.close)
+        # The connection a package with a connected account calls with.
+        self.connection = self.part.seed() if self.part.needs else None
         self.view = view.View(sorted(contents.items()), chosen["layout"]["program"]["python"])
         case.addCleanup(self.view.close)
-        self.program = self.view.start(self.broker.address)
+        self.program = self.view.start(self.broker.address, credentials=self.part.path)
         case.addCleanup(self.program.stop)
         self.program.handshake()
 
     def call(self, name, arguments):
-        """A call's result."""
-        return self.program.ask("tools/call", {"name": name, "arguments": arguments})["result"]
+        """A call's result. The call is opened as the gateway opens one, and
+        closed after."""
+        call = self.part.open_call(name)
+        try:
+            return self.program.ask("tools/call", {"name": name, "arguments": arguments,
+                                                   "_meta": {"iris/call": call}})["result"]
+        finally:
+            self.part.close_call(call)
 
     def logged(self):
         """What the program has logged, once it has ended."""
