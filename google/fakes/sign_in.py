@@ -64,8 +64,8 @@ from urllib.parse import parse_qsl, urlencode, urlsplit
 
 AUTHORIZE = "https://accounts.google.com/o/oauth2/v2/auth"
 TOKEN = "https://oauth2.googleapis.com/token"
-REDIRECT = "https://link.iris-agent-cloud.invalid/google"
-CLIENT_ID = "000000000000-not-yet-registered.apps.googleusercontent.com"
+REDIRECT = "https://account-linking-972174195251.us-central1.run.app/google"
+CLIENT_ID = "972174195251-f3s54h6kc0lht2rrn6ig62ukafdoc7se.apps.googleusercontent.com"
 CLIENT_SECRET = "GOCSPX-fake-secret"
 IDENTITY = ("openid", "email", "profile")
 IDENTITY_ONLY = ("openid", "email")

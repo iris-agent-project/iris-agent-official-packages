@@ -124,7 +124,7 @@ class Relay(unittest.TestCase):
 
     def test_each_part_of_the_proof_is_checked(self):
         for name, wrong in (
-                ("htu", {"htu": "https://link.iris-agent-cloud.invalid/v1/google/token"}), ("htm", {"htm": "GET"}),
+                ("htu", {"htu": "https://account-linking-972174195251.us-central1.run.app/v1/google/token"}), ("htm", {"htm": "GET"}),
                 ("alg", {"alg": "none"}), ("typ", {"typ": "JWT"}), ("iat", {"iat": 5}),
                 ("jti not the code's hash", {"jti": "x" * 43}),
                 ("a signature of another key", {"sign_with": 999})):

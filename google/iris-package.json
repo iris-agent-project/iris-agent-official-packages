@@ -15,9 +15,9 @@
        "authorize": "https://accounts.google.com/o/oauth2/v2/auth",
        "token": "https://oauth2.googleapis.com/token",
        "revoke": "https://oauth2.googleapis.com/revoke",
-       "redirect": "https://link.iris-agent-cloud.invalid/google",
-       "start": "https://link.iris-agent-cloud.invalid/google/start",
-       "clientId": "000000000000-not-yet-registered.apps.googleusercontent.com",
+       "redirect": "https://account-linking-972174195251.us-central1.run.app/google",
+       "start": "https://account-linking-972174195251.us-central1.run.app/google/start",
+       "clientId": "972174195251-f3s54h6kc0lht2rrn6ig62ukafdoc7se.apps.googleusercontent.com",
        "identity": ["openid", "email"],
        "binding": "dpop",
        "revocationEnds": "grant",
@@ -27,7 +27,7 @@
          {"name": "prompt", "value": "consent"}
        ],
        "through": {
-         "token": "https://link.iris-agent-cloud.invalid/v1/google/token",
+         "token": "https://account-linking-972174195251.us-central1.run.app/v1/google/token",
          "name": "Iris account linking",
          "sees": ["each hour's access to your Google account as it passes"],
          "keeps": ["nothing"]
