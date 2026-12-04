@@ -1,0 +1,341 @@
+{
+  "id": "google",
+  "version": "0.1.0",
+  "sdk": "0.2",
+  "name": "Google",
+  "maker": "Iris",
+  "summary": "Reads and changes events in Google Calendar and tasks in Google Tasks, with the account's own Google account.",
+  "kind": "service",
+  "provides": "none",
+  "reaches": [],
+  "requirements": [
+    {"id": "google", "requires": "credential", "kind": "oauth2", "needed": true, "moment": "use", "appKey": "publisher",
+     "place": {"kind": "bearer"},
+     "oauth2": {
+       "authorize": "https://accounts.google.com/o/oauth2/v2/auth",
+       "token": "https://oauth2.googleapis.com/token",
+       "revoke": "https://oauth2.googleapis.com/revoke",
+       "redirect": "https://account-linking-972174195251.us-central1.run.app/google",
+       "start": "https://account-linking-972174195251.us-central1.run.app/google/start",
+       "clientId": "972174195251-f3s54h6kc0lht2rrn6ig62ukafdoc7se.apps.googleusercontent.com",
+       "identity": ["openid", "email"],
+       "binding": "dpop",
+       "revocationEnds": "grant",
+       "authorizeParameters": [
+         {"name": "access_type", "value": "offline"},
+         {"name": "include_granted_scopes", "value": "true"},
+         {"name": "prompt", "value": "consent"}
+       ],
+       "through": {
+         "token": "https://account-linking-972174195251.us-central1.run.app/v1/google/token",
+         "name": "Iris account linking",
+         "sees": ["each hour's access to your Google account as it passes"],
+         "keeps": ["nothing"]
+       }
+     }}
+  ],
+  "needs": [
+    {
+      "id": "calendar",
+      "name": "Calendar",
+      "account": [
+        {"line": "See, add and change events in your calendars", "permissions": ["https://www.googleapis.com/auth/calendar.events"]}
+      ],
+      "reaches": [
+        {"host": "www.googleapis.com", "paths": [
+          {"path": "/calendar/v3/calendars/{calendar}/events", "methods": ["GET", "POST"]},
+          {"path": "/calendar/v3/calendars/{calendar}/events/{event}", "methods": ["GET", "PATCH"]}
+        ]}
+      ],
+      "tools": ["calendar_read_events", "calendar_add_event", "calendar_change_event"]
+    },
+    {
+      "id": "tasks",
+      "name": "Tasks",
+      "account": [
+        {"line": "See, add and change your tasks", "permissions": ["https://www.googleapis.com/auth/tasks"]}
+      ],
+      "reaches": [
+        {"host": "tasks.googleapis.com", "paths": [
+          {"path": "/tasks/v1/users/@me/lists", "methods": ["GET"]},
+          {"path": "/tasks/v1/lists/{list}/tasks", "methods": ["GET", "POST"]},
+          {"path": "/tasks/v1/lists/{list}/tasks/{task}", "methods": ["GET", "PATCH"]}
+        ]}
+      ],
+      "tools": ["tasks_read_lists", "tasks_read_tasks", "tasks_add_task", "tasks_change_task"]
+    }
+  ],
+  "device": [],
+  "agents": {"limit": "any", "shareKey": true},
+  "settings": [],
+  "tools": [
+    {
+      "name": "calendar_read_events",
+      "title": "Read calendar events",
+      "description": "Read the events of one Google calendar between two times. Returns up to 25 events unless a limit says otherwise, earliest first, each with its id, title, start, end, location, description and status. A recurring event comes back as each of its occurrences. Times are RFC 3339, such as 2026-11-24T09:00:00-05:00; an all-day event's start and end are dates, its end the day after its last day. The calendar is the account's main one unless another calendar's id is given. Give account only when more than one Google account is connected for you: the address of the one to use.",
+      "input": {
+        "type": "object",
+        "properties": {
+          "from": {"type": "string", "minLength": 20, "maxLength": 40, "description": "The earliest end time of an event to include, in RFC 3339."},
+          "until": {"type": "string", "minLength": 20, "maxLength": 40, "description": "The latest start time of an event to include, in RFC 3339."},
+          "query": {"type": "string", "minLength": 1, "maxLength": 200, "description": "Words to find events by. Google looks for them in an event's title, description, place and people."},
+          "limit": {"type": "integer", "minimum": 1, "maximum": 50, "description": "The most events to return. 25 when left out."},
+          "calendar": {"type": "string", "minLength": 1, "maxLength": 200, "description": "The calendar's id. The account's main calendar when left out."},
+          "account": {"type": "string", "minLength": 3, "maxLength": 320, "description": "The Google account's address, when more than one is connected."}
+        },
+        "required": ["from", "until"],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "events": {
+            "type": "array",
+            "maxItems": 50,
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {"type": "string", "maxLength": 1024},
+                "title": {"type": "string", "maxLength": 1000},
+                "start": {"type": "string", "maxLength": 40},
+                "end": {"type": "string", "maxLength": 40},
+                "allDay": {"type": "boolean"},
+                "location": {"type": "string", "maxLength": 1000},
+                "description": {"type": "string", "maxLength": 4000},
+                "status": {"type": "string", "enum": ["confirmed", "tentative", "cancelled"]}
+              },
+              "required": ["id", "title", "start", "end", "allDay", "location", "description", "status"],
+              "additionalProperties": false
+            }
+          },
+          "more": {"type": "boolean", "description": "True when more events match than were returned."}
+        },
+        "required": ["events", "more"],
+        "additionalProperties": false
+      },
+      "effect": "read",
+      "idempotent": true,
+      "permission": "google.calendar_read_events",
+      "requirements": ["google"],
+      "budget": 10,
+      "community": {"role": "asks", "mode": "standing"}
+    },
+    {
+      "name": "calendar_add_event",
+      "title": "Add a calendar event",
+      "description": "Add one event to a Google calendar. It invites nobody and sends no email. Times are RFC 3339, such as 2026-11-24T09:00:00-05:00; for an all-day event give dates, such as 2026-11-24, and the day after the last day as its end. Returns the new event's id. The calendar is the account's main one unless another calendar's id is given. Give account only when more than one Google account is connected for you.",
+      "input": {
+        "type": "object",
+        "properties": {
+          "title": {"type": "string", "minLength": 1, "maxLength": 1000, "description": "The event's title."},
+          "start": {"type": "string", "minLength": 10, "maxLength": 40, "description": "When it starts: an RFC 3339 time, or a date for an all-day event."},
+          "end": {"type": "string", "minLength": 10, "maxLength": 40, "description": "When it ends: an RFC 3339 time, or the day after the last day for an all-day event."},
+          "location": {"type": "string", "minLength": 1, "maxLength": 1000, "description": "Where it is."},
+          "description": {"type": "string", "minLength": 1, "maxLength": 4000, "description": "What it's about."},
+          "calendar": {"type": "string", "minLength": 1, "maxLength": 200, "description": "The calendar's id. The account's main calendar when left out."},
+          "account": {"type": "string", "minLength": 3, "maxLength": 320, "description": "The Google account's address, when more than one is connected."}
+        },
+        "required": ["title", "start", "end"],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "id": {"type": "string", "maxLength": 1024}
+        },
+        "required": ["id"],
+        "additionalProperties": false
+      },
+      "effect": "own-records",
+      "idempotent": false,
+      "permission": "google.calendar_add_event",
+      "requirements": ["google"],
+      "budget": 5,
+      "community": {"role": "tasks", "mode": "standing"}
+    },
+    {
+      "name": "calendar_change_event",
+      "title": "Change a calendar event",
+      "description": "Change one event of a Google calendar, given its id: its title, its times, its place or its description. Only what is given changes. It sends no email to anyone invited. Times are RFC 3339, or dates for an all-day event. The calendar is the account's main one unless another calendar's id is given. Give account only when more than one Google account is connected for you.",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {"type": "string", "minLength": 1, "maxLength": 1024, "description": "The event's id."},
+          "title": {"type": "string", "minLength": 1, "maxLength": 1000, "description": "The new title."},
+          "start": {"type": "string", "minLength": 10, "maxLength": 40, "description": "The new start."},
+          "end": {"type": "string", "minLength": 10, "maxLength": 40, "description": "The new end."},
+          "location": {"type": "string", "maxLength": 1000, "description": "The new place; empty to remove it."},
+          "description": {"type": "string", "maxLength": 4000, "description": "The new description; empty to remove it."},
+          "calendar": {"type": "string", "minLength": 1, "maxLength": 200, "description": "The calendar's id. The account's main calendar when left out."},
+          "account": {"type": "string", "minLength": 3, "maxLength": 320, "description": "The Google account's address, when more than one is connected."}
+        },
+        "required": ["id"],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "id": {"type": "string", "maxLength": 1024}
+        },
+        "required": ["id"],
+        "additionalProperties": false
+      },
+      "effect": "own-records",
+      "idempotent": true,
+      "permission": "google.calendar_change_event",
+      "requirements": ["google"],
+      "budget": 5,
+      "community": {"role": "tasks", "mode": "standing"}
+    },
+    {
+      "name": "tasks_read_lists",
+      "title": "Read task lists",
+      "description": "Read the Google account's task lists, up to 100: each list's id and title. Give account only when more than one Google account is connected for you.",
+      "input": {
+        "type": "object",
+        "properties": {
+          "account": {"type": "string", "minLength": 3, "maxLength": 320, "description": "The Google account's address, when more than one is connected."}
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "lists": {
+            "type": "array",
+            "maxItems": 100,
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {"type": "string", "maxLength": 1024},
+                "title": {"type": "string", "maxLength": 1024}
+              },
+              "required": ["id", "title"],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": ["lists"],
+        "additionalProperties": false
+      },
+      "effect": "read",
+      "idempotent": true,
+      "permission": "google.tasks_read_lists",
+      "requirements": ["google"],
+      "budget": 10,
+      "community": {"role": "asks", "mode": "standing"}
+    },
+    {
+      "name": "tasks_read_tasks",
+      "title": "Read tasks",
+      "description": "Read the tasks of one Google task list: each task's id, title, notes, due date and whether it's done. Returns up to 50 tasks, open ones only unless done ones are asked for. The list is the account's default one unless another list's id is given. Give account only when more than one Google account is connected for you.",
+      "input": {
+        "type": "object",
+        "properties": {
+          "list": {"type": "string", "minLength": 1, "maxLength": 1024, "description": "The task list's id. The default list when left out."},
+          "done": {"type": "boolean", "description": "True to include tasks that are done."},
+          "limit": {"type": "integer", "minimum": 1, "maximum": 100, "description": "The most tasks to return. 50 when left out."},
+          "account": {"type": "string", "minLength": 3, "maxLength": 320, "description": "The Google account's address, when more than one is connected."}
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "tasks": {
+            "type": "array",
+            "maxItems": 100,
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {"type": "string", "maxLength": 1024},
+                "title": {"type": "string", "maxLength": 1024},
+                "notes": {"type": "string", "maxLength": 8192},
+                "due": {"type": "string", "maxLength": 40},
+                "done": {"type": "boolean"}
+              },
+              "required": ["id", "title", "notes", "due", "done"],
+              "additionalProperties": false
+            }
+          },
+          "more": {"type": "boolean", "description": "True when the list holds more tasks than were returned."}
+        },
+        "required": ["tasks", "more"],
+        "additionalProperties": false
+      },
+      "effect": "read",
+      "idempotent": true,
+      "permission": "google.tasks_read_tasks",
+      "requirements": ["google"],
+      "budget": 10,
+      "community": {"role": "asks", "mode": "standing"}
+    },
+    {
+      "name": "tasks_add_task",
+      "title": "Add a task",
+      "description": "Add one task to a Google task list, with a title and, if given, notes and a due date. Google keeps the date of a due time and not its hour. Returns the new task's id. The list is the account's default one unless another list's id is given. Give account only when more than one Google account is connected for you.",
+      "input": {
+        "type": "object",
+        "properties": {
+          "title": {"type": "string", "minLength": 1, "maxLength": 1024, "description": "The task's title."},
+          "notes": {"type": "string", "minLength": 1, "maxLength": 8192, "description": "Notes on the task."},
+          "due": {"type": "string", "minLength": 10, "maxLength": 40, "description": "When it's due: a date, such as 2026-11-24."},
+          "list": {"type": "string", "minLength": 1, "maxLength": 1024, "description": "The task list's id. The default list when left out."},
+          "account": {"type": "string", "minLength": 3, "maxLength": 320, "description": "The Google account's address, when more than one is connected."}
+        },
+        "required": ["title"],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "id": {"type": "string", "maxLength": 1024}
+        },
+        "required": ["id"],
+        "additionalProperties": false
+      },
+      "effect": "own-records",
+      "idempotent": false,
+      "permission": "google.tasks_add_task",
+      "requirements": ["google"],
+      "budget": 10,
+      "community": {"role": "tasks", "mode": "standing"}
+    },
+    {
+      "name": "tasks_change_task",
+      "title": "Change a task",
+      "description": "Change one task of a Google task list, given its id: its title, its notes, its due date, or whether it's done. Only what is given changes. The list is the account's default one unless another list's id is given. Give account only when more than one Google account is connected for you.",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {"type": "string", "minLength": 1, "maxLength": 1024, "description": "The task's id."},
+          "title": {"type": "string", "minLength": 1, "maxLength": 1024, "description": "The new title."},
+          "notes": {"type": "string", "maxLength": 8192, "description": "The new notes; empty to remove them."},
+          "due": {"type": "string", "minLength": 10, "maxLength": 40, "description": "The new due date, such as 2026-11-24."},
+          "done": {"type": "boolean", "description": "True to mark it done, false to open it again."},
+          "list": {"type": "string", "minLength": 1, "maxLength": 1024, "description": "The task list's id. The default list when left out."},
+          "account": {"type": "string", "minLength": 3, "maxLength": 320, "description": "The Google account's address, when more than one is connected."}
+        },
+        "required": ["id"],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "id": {"type": "string", "maxLength": 1024}
+        },
+        "required": ["id"],
+        "additionalProperties": false
+      },
+      "effect": "own-records",
+      "idempotent": true,
+      "permission": "google.tasks_change_task",
+      "requirements": ["google"],
+      "budget": 10,
+      "community": {"role": "tasks", "mode": "standing"}
+    }
+  ],
+  "program": {"form": "python"}
+}
