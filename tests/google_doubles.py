@@ -32,7 +32,7 @@ def _load(path):
 signin = _load("program/signin.py")
 
 OAUTH2 = signin.oauth2_of(DECLARED)
-NEEDS = signin.permissions_of(DECLARED)
+NEEDS = signin.scopes_of(DECLARED)
 RELAY = OAUTH2["through"]["token"]
 REVOKE = OAUTH2["revoke"]
 ADA = "ada@example.org"

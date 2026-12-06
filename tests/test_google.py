@@ -26,6 +26,41 @@ def google_said(status, reason):
     return status, {"content-type": "application/json; charset=UTF-8"}, json.dumps(body).encode("utf-8")
 
 
+class Scopes(unittest.TestCase):
+    """Each need's scopes, as Google's Calendar and Tasks pages name them."""
+
+    def test_each_need_lists_googles_scopes_in_its_own_words(self):
+        declared = base.declared(GOOGLE)
+        got = [(need["id"], scope["id"], scope["line"]) for need in declared["needs"] for scope in need["scopes"]]
+        auth = "https://www.googleapis.com/auth/"
+        self.assertEqual(got, [
+            ("calendar", auth + "calendar.events.readonly", "View events on all your calendars"),
+            ("calendar", auth + "calendar.events", "View and edit events on all your calendars"),
+            ("tasks", auth + "tasks.readonly", "View your tasks"),
+            ("tasks", auth + "tasks", "Create, edit, organize, and delete all your tasks"),
+        ])
+
+    def test_a_read_scope_grants_only_reads_and_reaches_only_gets(self):
+        declared = base.declared(GOOGLE)
+        effect = {tool["permission"]: tool["effect"] for tool in declared["tools"]}
+        for need in declared["needs"]:
+            for scope in need["scopes"]:
+                if not scope["id"].endswith(".readonly"):
+                    continue
+                with self.subTest(scope=scope["id"]):
+                    self.assertEqual({effect[one] for one in scope["permissions"]}, {"read"})
+                    methods = {m for reach in scope["reaches"] for path in reach["paths"] for m in path["methods"]}
+                    self.assertEqual(methods, {"GET"})
+
+    def test_a_broader_scope_lists_every_tool_of_its_need(self):
+        declared = base.declared(GOOGLE)
+        permission = {tool["name"]: tool["permission"] for tool in declared["tools"]}
+        for need in declared["needs"]:
+            broad = need["scopes"][-1]
+            with self.subTest(scope=broad["id"]):
+                self.assertEqual(broad["permissions"], [permission[name] for name in need["tools"]])
+
+
 @base.starts_a_program
 class Google(unittest.TestCase):
     def start(self, calendar=None, tasks=None):

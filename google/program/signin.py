@@ -104,24 +104,26 @@ def jti_of(code):
     return _b64(hashlib.sha256(code.encode("ascii")).digest())
 
 
-def scope_of(permissions, identity):
-    """A sign-in's scope: the need's permissions, then the identity
+def scope_of(scopes, identity):
+    """A sign-in's scope: the need's scopes, then the identity
     permissions, each once."""
     seen, out = set(), []
-    for one in list(permissions) + list(identity):
+    for one in list(scopes) + list(identity):
         if one not in seen:
             seen.add(one)
             out.append(one)
     return out
 
 
-def permissions_of(declaration):
-    """Each need's permissions as the declaration gives them: need id to a list."""
+def scopes_of(declaration):
+    """Each need's scopes as the declaration gives them, by their ids: need
+    id to a list. A sign-in for a need asks Google for every one of them."""
     found = {}
     for need in declaration.get("needs", ()):
         listed = []
-        for line in need.get("account", ()):
-            listed += [one for one in line.get("permissions", ()) if one not in listed]
+        for scope in need.get("scopes", ()):
+            if scope["id"] not in listed:
+                listed.append(scope["id"])
         found[need["id"]] = listed
     return found
 
@@ -134,13 +136,13 @@ def oauth2_of(declaration):
     raise ValueError("a declaration with no sign-in")
 
 
-def authorize_address(oauth2, permissions, state, code_challenge):
+def authorize_address(oauth2, scopes, state, code_challenge):
     """The address the account's browser goes to at the provider."""
     query = [
         "response_type=code",
         "client_id=" + quote_plus(oauth2["clientId"]),
         "redirect_uri=" + quote_plus(oauth2["redirect"]),
-        "scope=" + quote_plus(" ".join(scope_of(permissions, oauth2["identity"]))),
+        "scope=" + quote_plus(" ".join(scope_of(scopes, oauth2["identity"]))),
         "state=" + quote_plus(state),
         "code_challenge=" + code_challenge,
         "code_challenge_method=S256",
@@ -296,7 +298,7 @@ class Google(object):
     """Google's sign-in, over the SDK's credentials and its HTTP.
 
     oauth2 is the declaration's `oauth2` member, and needs maps each need id
-    to its permissions (permissions_of). One of these holds the sign-ins
+    to its scopes (scopes_of). One of these holds the sign-ins
     under way, which is why a restart of the program ends them: Iris keeps
     the sign-in's state, and the verifier lives only here.
     """
@@ -320,9 +322,9 @@ class Google(object):
         except Exception as error:
             raise ActRefusal(_connect_code(error)) from None
         try:
-            permissions = self.needs[begun.need]
+            scopes = self.needs[begun.need]
             held = verifier()
-            authorize = authorize_address(self.oauth2, permissions, begun.state, challenge(held))
+            authorize = authorize_address(self.oauth2, scopes, begun.state, challenge(held))
             start = start_address(self.oauth2, origin, authorize)
         except BaseException:
             self._drop()
