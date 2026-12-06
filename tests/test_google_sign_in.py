@@ -15,7 +15,7 @@ from tests import google_doubles as d
 from tests.google_doubles import Answer, Net, PartError, Store, fake, signin
 
 ORIGIN = "https://iris.example.org"
-CALENDAR = ["https://www.googleapis.com/auth/calendar.events"]
+CALENDAR = ["https://www.googleapis.com/auth/calendar.events.readonly", "https://www.googleapis.com/auth/calendar.events"]
 
 
 class Surface(object):
@@ -87,7 +87,7 @@ class Start(Case):
         self.assertEqual(given["response_type"], "code")
         self.assertEqual(given["client_id"], d.OAUTH2["clientId"])
         self.assertEqual(given["redirect_uri"], d.OAUTH2["redirect"])
-        # The need's permissions, then the identity's, each once.
+        # The need's scopes, then the identity's, each once.
         self.assertEqual(given["scope"], " ".join(CALENDAR + ["openid", "email"]))
         self.assertEqual(given["state"], self.store.pending["state"])
         self.assertRegex(given["code_challenge"], r"^[A-Za-z0-9_-]{43}$")
@@ -214,7 +214,7 @@ class Finish(Case):
     def test_an_answer_with_no_scope_is_saved_with_scopes_none(self):
         self.sign_in("noscope@example.org")
         self.assertIsNone(self.store.saved[0]["scopes"])
-        # The part, not the program, then takes the need's permissions.
+        # The part, not the program, then takes the need's scopes.
         self.assertEqual(self.store.connection["covered"], CALENDAR)
 
     def test_a_second_need_is_a_second_sign_in_of_the_same_account(self):
@@ -222,7 +222,7 @@ class Finish(Case):
         self.store.need = "tasks"
         start = self.connect()
         scope = parse_qs(urlsplit(parse_qs(start.partition("#")[2])["authorize"][0]).query)["scope"][0]
-        self.assertEqual(scope, "https://www.googleapis.com/auth/tasks openid email")
+        self.assertEqual(scope, "https://www.googleapis.com/auth/tasks.readonly https://www.googleapis.com/auth/tasks openid email")
 
     def test_the_provider_declining_is_said_with_its_own_words(self):
         back = d.browse(self.connect(), "deny@example.org")

@@ -1,6 +1,6 @@
 {
   "id": "google",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "sdk": "0.2",
   "name": "Google",
   "maker": "Iris",
@@ -38,29 +38,60 @@
     {
       "id": "calendar",
       "name": "Calendar",
-      "account": [
-        {"line": "See, add and change events in your calendars", "permissions": ["https://www.googleapis.com/auth/calendar.events"]}
-      ],
-      "reaches": [
-        {"host": "www.googleapis.com", "paths": [
-          {"path": "/calendar/v3/calendars/{calendar}/events", "methods": ["GET", "POST"]},
-          {"path": "/calendar/v3/calendars/{calendar}/events/{event}", "methods": ["GET", "PATCH"]}
-        ]}
+      "scopes": [
+        {
+          "id": "https://www.googleapis.com/auth/calendar.events.readonly",
+          "line": "View events on all your calendars",
+          "permissions": ["google.calendar_read_events"],
+          "reaches": [
+            {"host": "www.googleapis.com", "paths": [
+              {"path": "/calendar/v3/calendars/{calendar}/events", "methods": ["GET"]},
+              {"path": "/calendar/v3/calendars/{calendar}/events/{event}", "methods": ["GET"]}
+            ]}
+          ]
+        },
+        {
+          "id": "https://www.googleapis.com/auth/calendar.events",
+          "line": "View and edit events on all your calendars",
+          "permissions": ["google.calendar_read_events", "google.calendar_add_event", "google.calendar_change_event"],
+          "reaches": [
+            {"host": "www.googleapis.com", "paths": [
+              {"path": "/calendar/v3/calendars/{calendar}/events", "methods": ["GET", "POST"]},
+              {"path": "/calendar/v3/calendars/{calendar}/events/{event}", "methods": ["GET", "PATCH"]}
+            ]}
+          ]
+        }
       ],
       "tools": ["calendar_read_events", "calendar_add_event", "calendar_change_event"]
     },
     {
       "id": "tasks",
       "name": "Tasks",
-      "account": [
-        {"line": "See, add and change your tasks", "permissions": ["https://www.googleapis.com/auth/tasks"]}
-      ],
-      "reaches": [
-        {"host": "tasks.googleapis.com", "paths": [
-          {"path": "/tasks/v1/users/@me/lists", "methods": ["GET"]},
-          {"path": "/tasks/v1/lists/{list}/tasks", "methods": ["GET", "POST"]},
-          {"path": "/tasks/v1/lists/{list}/tasks/{task}", "methods": ["GET", "PATCH"]}
-        ]}
+      "scopes": [
+        {
+          "id": "https://www.googleapis.com/auth/tasks.readonly",
+          "line": "View your tasks",
+          "permissions": ["google.tasks_read_lists", "google.tasks_read_tasks"],
+          "reaches": [
+            {"host": "tasks.googleapis.com", "paths": [
+              {"path": "/tasks/v1/users/@me/lists", "methods": ["GET"]},
+              {"path": "/tasks/v1/lists/{list}/tasks", "methods": ["GET"]},
+              {"path": "/tasks/v1/lists/{list}/tasks/{task}", "methods": ["GET"]}
+            ]}
+          ]
+        },
+        {
+          "id": "https://www.googleapis.com/auth/tasks",
+          "line": "Create, edit, organize, and delete all your tasks",
+          "permissions": ["google.tasks_read_lists", "google.tasks_read_tasks", "google.tasks_add_task", "google.tasks_change_task"],
+          "reaches": [
+            {"host": "tasks.googleapis.com", "paths": [
+              {"path": "/tasks/v1/users/@me/lists", "methods": ["GET"]},
+              {"path": "/tasks/v1/lists/{list}/tasks", "methods": ["GET", "POST"]},
+              {"path": "/tasks/v1/lists/{list}/tasks/{task}", "methods": ["GET", "PATCH"]}
+            ]}
+          ]
+        }
       ],
       "tools": ["tasks_read_lists", "tasks_read_tasks", "tasks_add_task", "tasks_change_task"]
     }
