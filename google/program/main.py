@@ -247,7 +247,7 @@ def google():
     folder = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     with open(os.path.join(folder, "iris-package.json"), "rb") as held:
         declared = json.loads(held.read().decode("utf-8"))
-    return signin.Google(credentials, http, signin.oauth2_of(declared), signin.scopes_of(declared))
+    return signin.Google(credentials, http, signin.oauth2_of(declared), signin.needs_of(declared))
 
 
 SIGN_IN = google()

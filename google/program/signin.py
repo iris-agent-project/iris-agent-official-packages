@@ -115,17 +115,10 @@ def scope_of(scopes, identity):
     return out
 
 
-def scopes_of(declaration):
-    """Each need's scopes as the declaration gives them, by their ids: need
-    id to a list. A sign-in for a need asks Google for every one of them."""
-    found = {}
-    for need in declaration.get("needs", ()):
-        listed = []
-        for scope in need.get("scopes", ()):
-            if scope["id"] not in listed:
-                listed.append(scope["id"])
-        found[need["id"]] = listed
-    return found
+def needs_of(declaration):
+    """The ids of the declaration's needs. A sign-in names one of them, and
+    asks Google for the scopes Iris gives with it: those left on."""
+    return [need["id"] for need in declaration.get("needs", ())]
 
 
 def oauth2_of(declaration):
@@ -297,8 +290,8 @@ def bounded(provider, description):
 class Google(object):
     """Google's sign-in, over the SDK's credentials and its HTTP.
 
-    oauth2 is the declaration's `oauth2` member, and needs maps each need id
-    to its scopes (scopes_of). One of these holds the sign-ins
+    oauth2 is the declaration's `oauth2` member, and needs is its needs' ids
+    (needs_of). One of these holds the sign-ins
     under way, which is why a restart of the program ends them: Iris keeps
     the sign-in's state, and the verifier lives only here.
     """
@@ -322,7 +315,11 @@ class Google(object):
         except Exception as error:
             raise ActRefusal(_connect_code(error)) from None
         try:
-            scopes = self.needs[begun.need]
+            if begun.need not in self.needs:
+                raise ActRefusal("failed")
+            # Exactly the scopes Iris asks this sign-in for: those of the
+            # need left on at install.
+            scopes = begun.scopes
             held = verifier()
             authorize = authorize_address(self.oauth2, scopes, begun.state, challenge(held))
             start = start_address(self.oauth2, origin, authorize)

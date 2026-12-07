@@ -32,7 +32,10 @@ def _load(path):
 signin = _load("program/signin.py")
 
 OAUTH2 = signin.oauth2_of(DECLARED)
-NEEDS = signin.scopes_of(DECLARED)
+NEEDS = signin.needs_of(DECLARED)
+# Each need's scopes, by their ids: what Iris asks a sign-in for when every
+# scope was left on at install.
+SCOPES = {need["id"]: [scope["id"] for scope in need["scopes"]] for need in DECLARED["needs"]}
 RELAY = OAUTH2["through"]["token"]
 REVOKE = OAUTH2["revoke"]
 ADA = "ada@example.org"
@@ -55,17 +58,20 @@ class PartError(Exception):
 
 
 class Begun(object):
-    def __init__(self, state, need, expires_in):
-        self.state, self.need, self.expires_in = state, need, expires_in
+    def __init__(self, state, need, expires_in, scopes):
+        self.state, self.need, self.expires_in, self.scopes = state, need, expires_in, scopes
 
 
 class Store(object):
     """What Iris holds for the program: one ES256 key, the pending sign-in,
     and the connection. Each bracket the program works under is one of its
-    brackets, made by connect, finish, renewal or disconnect."""
+    brackets, made by connect, finish, renewal or disconnect. scopes is
+    what a sign-in is asked for: the need's scopes left on, every one unless
+    a test sets them."""
 
     def __init__(self, need="calendar"):
         self.need = need
+        self.scopes = None
         self.secret = secrets.randbelow(fake._N - 1) + 1
         self.pending = None
         self.taken = False
@@ -116,7 +122,8 @@ class Bracket(object):
         self.store.begun += 1
         state = b64(secrets.token_bytes(32))
         self.store.pending = {"state": state, "need": self.store.need}
-        return Begun(state, self.store.need, 600)
+        scopes = SCOPES.get(self.store.need, []) if self.store.scopes is None else self.store.scopes
+        return Begun(state, self.store.need, 600, list(scopes))
 
     def drop_sign_in(self):
         self._only("connect")
@@ -160,7 +167,7 @@ class Bracket(object):
         if not 1 <= len(subject) <= 255 or not 1 <= len(label) <= 254:
             raise PartError("bad-request")
         self.store.taken = False
-        covered = list(NEEDS[self.store.need]) if scopes is None else list(scopes)
+        covered = list(SCOPES[self.store.need]) if scopes is None else list(scopes)
         self.store.connection = {"access": access_token, "refresh": refresh_token, "expires_in": expires_in,
                                  "scopes": scopes, "covered": covered, "subject": subject, "label": label}
         self.store.saved.append(dict(self.store.connection))
