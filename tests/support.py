@@ -66,7 +66,7 @@ class Started(object):
         entries, chosen = accepted
         contents = {entry.path.decode("utf-8"): entry.content() for entry in entries}
         declaration = json.loads(contents["iris-package.json"].decode("utf-8"))
-        self.broker = standin_broker.Broker(standin_broker.addresses(declaration), fakes, standin_broker.place_of(declaration))
+        self.broker = standin_broker.Broker(standin_broker.addresses(declaration), fakes, standin_broker.place_of(declaration), scopes=standin_broker.scopes_of(declaration))
         case.addCleanup(self.broker.close)
         self.part = fake_part.Part(declaration, self.broker)
         case.addCleanup(self.part.close)
