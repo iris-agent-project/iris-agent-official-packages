@@ -224,6 +224,25 @@ class Finish(Case):
         scope = parse_qs(urlsplit(parse_qs(start.partition("#")[2])["authorize"][0]).query)["scope"][0]
         self.assertEqual(scope, "https://www.googleapis.com/auth/tasks.readonly https://www.googleapis.com/auth/tasks openid email")
 
+    def test_a_sign_in_asking_one_scope_sends_google_that_scope_alone(self):
+        # Install left only the read scope on: Iris asks for it alone.
+        self.store.scopes = ["https://www.googleapis.com/auth/calendar.events.readonly"]
+        start = self.connect()
+        scope = parse_qs(urlsplit(parse_qs(start.partition("#")[2])["authorize"][0]).query)["scope"][0]
+        self.assertEqual(scope, "https://www.googleapis.com/auth/calendar.events.readonly openid email")
+        back = d.browse(start, d.ADA)
+        self.finish(state=back["state"], code=back["code"])
+        self.assertEqual(self.store.saved[0]["scopes"], ["https://www.googleapis.com/auth/calendar.events.readonly", "openid", "email"])
+
+    def test_a_sign_in_for_a_need_the_package_hasnt_is_refused_and_given_up(self):
+        self.store.need = "drive"
+        self.store.scopes = ["https://www.googleapis.com/auth/drive"]
+        self.under(self.store.connect())
+        with self.assertRaises(signin.ActRefusal) as held:
+            self.google.connect(ORIGIN)
+        self.assertEqual(held.exception.code, "failed")
+        self.assertEqual(self.store.dropped, 1)
+
     def test_the_provider_declining_is_said_with_its_own_words(self):
         back = d.browse(self.connect(), "deny@example.org")
         self.assertEqual(back["error"], "access_denied")
