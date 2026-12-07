@@ -82,7 +82,7 @@ class Start(Case):
         query = parse_qsl(authorize.query, strict_parsing=True)
         self.assertEqual([name for name, _ in query], [
             "response_type", "client_id", "redirect_uri", "scope", "state", "code_challenge",
-            "code_challenge_method", "access_type", "include_granted_scopes", "prompt"])
+            "code_challenge_method", "access_type", "prompt"])
         given = dict(query)
         self.assertEqual(given["response_type"], "code")
         self.assertEqual(given["client_id"], d.OAUTH2["clientId"])
@@ -92,8 +92,10 @@ class Start(Case):
         self.assertEqual(given["state"], self.store.pending["state"])
         self.assertRegex(given["code_challenge"], r"^[A-Za-z0-9_-]{43}$")
         self.assertEqual(given["code_challenge_method"], "S256")
-        self.assertEqual((given["access_type"], given["include_granted_scopes"], given["prompt"]),
-                         ("offline", "true", "consent"))
+        self.assertEqual((given["access_type"], given["prompt"]), ("offline", "consent"))
+        # Google never folds in an earlier grant: the token holds the scopes
+        # asked, and none an administrator turned off or the account untick.
+        self.assertNotIn("include_granted_scopes", given)
 
     def test_the_declared_start_page_is_used_as_it_is(self):
         oauth2 = dict(d.OAUTH2, start="https://account-linking-972174195251.us-central1.run.app/google/begin")
@@ -314,7 +316,7 @@ class Finish(Case):
 
         def asks(url, headers, body):
             calls.append(1)
-            return Answer(400, {"iris-relay": "passed", "dpop-nonce": "n%d" % len(calls)},
+            return Answer(400, {"account-linking": "passed", "dpop-nonce": "n%d" % len(calls)},
                           b'{"error":"use_dpop_nonce","error_description":"Needs a nonce."}')
         self.net.override = asks
         back = d.browse(self.connect())
@@ -336,7 +338,7 @@ class Finish(Case):
 
         def plain(url, headers, body):
             seen.append(dict(headers))
-            return Answer(200, {"iris-relay": "passed"}, json.dumps({
+            return Answer(200, {"account-linking": "passed"}, json.dumps({
                 "access_token": "a", "refresh_token": "r", "id_token": fake._id_token(d.ADA, True)}).encode())
         self.net.override = plain
         self.under(self.store.connect())
@@ -384,11 +386,11 @@ class Finish(Case):
     def test_a_network_that_fails_or_an_answer_that_cant_be_read_is_unreachable(self):
         for name, override in (
                 ("raises", lambda *a: (_ for _ in ()).throw(PartError("unreachable"))),
-                ("not json", lambda *a: Answer(200, {"iris-relay": "passed"}, b"<html>")),
-                ("no access token", lambda *a: Answer(200, {"iris-relay": "passed"}, b'{"refresh_token":"r"}')),
-                ("a token with a space", lambda *a: Answer(200, {"iris-relay": "passed"}, b'{"access_token":"a b"}')),
-                ("an error with no code", lambda *a: Answer(400, {"iris-relay": "passed"}, b'{"message":"no"}')),
-                ("an error that isn't a string", lambda *a: Answer(400, {"iris-relay": "passed"}, b'{"error":5}')),
+                ("not json", lambda *a: Answer(200, {"account-linking": "passed"}, b"<html>")),
+                ("no access token", lambda *a: Answer(200, {"account-linking": "passed"}, b'{"refresh_token":"r"}')),
+                ("a token with a space", lambda *a: Answer(200, {"account-linking": "passed"}, b'{"access_token":"a b"}')),
+                ("an error with no code", lambda *a: Answer(400, {"account-linking": "passed"}, b'{"message":"no"}')),
+                ("an error that isn't a string", lambda *a: Answer(400, {"account-linking": "passed"}, b'{"error":5}')),
                 ("no relay header", lambda *a: Answer(200, {}, b'{"access_token":"a"}'))):
             with self.subTest(name):
                 self.net.override = override
@@ -503,9 +505,9 @@ class Renew(Case):
 
     def test_any_other_refusal_is_refused(self):
         self.connected()
-        self.net.override = lambda *a: Answer(400, {"iris-relay": "passed"}, b'{"error":"invalid_scope"}')
+        self.net.override = lambda *a: Answer(400, {"account-linking": "passed"}, b'{"error":"invalid_scope"}')
         self.assertEqual(self.renew(), "refused")
-        self.net.override = lambda *a: Answer(400, {"iris-relay": "refused"}, b'{"error":"invalid_request"}')
+        self.net.override = lambda *a: Answer(400, {"account-linking": "refused"}, b'{"error":"invalid_request"}')
         self.assertEqual(self.renew(), "refused")
         self.assertEqual(self.store.failed, ["refused", "refused"])
 
@@ -514,7 +516,7 @@ class Renew(Case):
         for mode in ("failed", "host"):
             fake.configure(relay=mode)
             self.assertEqual(self.renew(), "unreachable")
-        self.net.override = lambda *a: Answer(200, {"iris-relay": "passed"}, b"nonsense")
+        self.net.override = lambda *a: Answer(200, {"account-linking": "passed"}, b"nonsense")
         self.assertEqual(self.renew(), "unreachable")
         self.assertEqual(self.store.failed, ["unreachable"] * 3)
         self.assertIsNotNone(self.store.connection)

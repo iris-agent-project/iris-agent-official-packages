@@ -1,6 +1,6 @@
 {
   "id": "google",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "sdk": "0.2",
   "name": "Google",
   "maker": "Iris",
@@ -23,7 +23,6 @@
        "revocationEnds": "grant",
        "authorizeParameters": [
          {"name": "access_type", "value": "offline"},
-         {"name": "include_granted_scopes", "value": "true"},
          {"name": "prompt", "value": "consent"}
        ],
        "through": {

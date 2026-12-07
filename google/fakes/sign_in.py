@@ -22,7 +22,7 @@ What it checks, as the real ones do:
                        or twice, no client_id and no client_secret, one DPoP
                        header, and an exchange's redirect_uri the registered
                        return address; it adds the client ID and secret, and
-                       answers Iris-Relay: passed with Google's own status,
+                       answers Account-Linking: passed with Google's own status,
                        body and DPoP-Nonce
     Google's token     the client ID and secret (a call that goes round the
                        relay has none: invalid_client); a DPoP proof whose
@@ -400,7 +400,7 @@ _RENEWAL = ("grant_type", "refresh_token")
 
 
 def _relay(headers, body, path):
-    refused = lambda status, code, why: _oauth_error(status, code, why, {"iris-relay": "refused"})
+    refused = lambda status, code, why: _oauth_error(status, code, why, {"account-linking": "refused"})
     if "?" in path:
         return refused(400, "invalid_request", "A query.")
     if len(body) > 8192:
@@ -430,11 +430,11 @@ def _relay(headers, body, path):
     if mode == "refused":
         return refused(400, "invalid_request", "The relay refuses this call.")
     if mode == "failed":
-        return _oauth_error(502, "temporarily_unavailable", "The provider couldn't be reached.", {"iris-relay": "failed"})
+        return _oauth_error(502, "temporarily_unavailable", "The provider couldn't be reached.", {"account-linking": "failed"})
     if mode == "host":
         return 502, {"content-type": "text/html"}, b"<html>Bad gateway</html>"
     status, said, content = _google_token(dict(form, client_id=CLIENT_ID, client_secret=CLIENT_SECRET), dpop)
-    passed = {"iris-relay": "passed"}
+    passed = {"account-linking": "passed"}
     if "dpop-nonce" in said:
         passed["dpop-nonce"] = said["dpop-nonce"]
     return status, dict(_JSON, **passed), content
@@ -456,7 +456,7 @@ def answer(method, path, headers, body):
         return _authorize(address.query)
     if where == "/v1/google/token":
         if method != "POST":
-            return _oauth_error(405, "invalid_request", "POST only.", {"iris-relay": "refused", "allow": "POST"})
+            return _oauth_error(405, "invalid_request", "POST only.", {"account-linking": "refused", "allow": "POST"})
         return _relay(headers, body, path)
     if where in ("/token", "/revoke") and method == "POST":
         try:
