@@ -78,7 +78,7 @@ class Relay(unittest.TestCase):
     def test_a_good_exchange_is_passed_with_google_answer_and_nonce(self):
         status, said, body = self.call()
         self.assertEqual(status, 200)
-        self.assertEqual(said["iris-relay"], "passed")
+        self.assertEqual(said["account-linking"], "passed")
         self.assertEqual(said["cache-control"], "no-store")
         self.assertEqual(said["dpop-nonce"], fake.state().nonce)
         self.assertEqual(body["scope"], QUERY["scope"])
@@ -95,7 +95,7 @@ class Relay(unittest.TestCase):
                 ("a renewal's field in an exchange", dict(base, refresh_token="r"))):
             with self.subTest(name):
                 status, said, body = self.call(fields)
-                self.assertEqual((status, said["iris-relay"]), (400, "refused"), body)
+                self.assertEqual((status, said["account-linking"]), (400, "refused"), body)
         self.assertEqual(self.call({"grant_type": "password"})[2]["error"], "unsupported_grant_type")
         # A renewal sends no scope.
         self.assertEqual(self.call({"grant_type": "refresh_token", "refresh_token": "r", "scope": "x"})[0], 400)
@@ -110,7 +110,7 @@ class Relay(unittest.TestCase):
         status, said, _ = post(RELAY, b"a=1&a=2", {"dpop": self.proof()})
         self.assertEqual(status, 400)
         status, said, _ = post(RELAY, b"x" * 8193, {"dpop": self.proof()})
-        self.assertEqual((status, said["iris-relay"]), (413, "refused"))
+        self.assertEqual((status, said["account-linking"]), (413, "refused"))
         status, said, _ = fake.answer("GET", RELAY, {}, b"")
         self.assertEqual((status, said["allow"]), (405, "POST"))
 
@@ -148,11 +148,11 @@ class Relay(unittest.TestCase):
     def test_the_relay_in_front_of_nothing_reports_what_it_would(self):
         fake.configure(relay="failed")
         status, said, body = self.call()
-        self.assertEqual((status, said["iris-relay"], body["error"]), (502, "failed", "temporarily_unavailable"))
+        self.assertEqual((status, said["account-linking"], body["error"]), (502, "failed", "temporarily_unavailable"))
         fake.configure(relay="host")
         status, said, _ = fake.answer("POST", RELAY, {"content-type": "application/x-www-form-urlencoded",
                                                       "dpop": self.proof()}, urlencode(self.exchange).encode())
-        self.assertNotIn("iris-relay", said)
+        self.assertNotIn("account-linking", said)
 
     def test_a_refresh_token_is_bound_to_the_key_it_was_given_to(self):
         _, _, tokens = self.call()

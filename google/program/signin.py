@@ -130,7 +130,10 @@ def oauth2_of(declaration):
 
 
 def authorize_address(oauth2, scopes, state, code_challenge):
-    """The address the account's browser goes to at the provider."""
+    """The address the account's browser goes to at the provider. It asks
+    exactly the scopes Iris gives, and the declaration doesn't ask Google to
+    fold in an earlier grant (include_granted_scopes), so that the token holds
+    no scope an administrator turned off or the account didn't tick."""
     query = [
         "response_type=code",
         "client_id=" + quote_plus(oauth2["clientId"]),
@@ -467,11 +470,11 @@ class Google(object):
                 self.nonce = given
             else:
                 given = None
-            # Whose answer it is, the relay says in Iris-Relay. Passed is the
+            # Whose answer it is, the relay says in Account-Linking. Passed is the
             # provider's; refused is the relay's own, with nothing sent on;
             # failed is a provider it couldn't reach or whose answer it
             # couldn't pass on; none is not the relay's but its host's.
-            said = answer.headers.get("iris-relay")
+            said = answer.headers.get("account-linking")
             if said == "refused":
                 raise _Said("relay")
             if said != "passed":
