@@ -329,6 +329,29 @@ class PrivateDetails(unittest.TestCase):
         code, out = self.repo.check(REAL, "--enforce-private-details")
         self.assertEqual(0, code, out)
 
+    def test_the_known_false_positives_pass_with_the_switch_on(self):
+        for kind, text in (("a unit's name", "Wants=getty@tty1.service and iris-x@main.socket, in default.wants.\n"),
+                           ("a file's name", "Keys sit in agent@host.key and site@host.pem.\n"),
+                           ("GitHub's no-reply address", "Committed by noreply@github.com.\n"),
+                           ("an IPv4 network's base", "The block 8.8.8.0 is announced.\n"),
+                           ("multicast", "mDNS asks 224.0.0.251 and ff02::fb.\n"),
+                           ("an IPv6 fragment", "Hex such as dead::beef or a::b in a colour table.\n")):
+            with self.subTest(kind=kind):
+                repo = Repository(self)
+                repo.write("README.md", text)
+                code, out = repo.check(REAL, "--enforce-private-details")
+                self.assertEqual(0, code, out)
+
+    def test_real_ones_beside_the_false_positives_still_fail(self):
+        for kind, text in (("email", "Built by someone@laptop.local, beside getty@tty1.service.\n"),
+                           ("address", "It answers on 2a00:1450:4001::1 and 8.8.4.4, beside 8.8.8.0.\n")):
+            with self.subTest(kind=kind):
+                repo = Repository(self)
+                repo.write("notes.md", text)
+                code, out = repo.check(REAL, "--enforce-private-details")
+                self.assertEqual(1, code, out)
+                self.assertIn("notes.md:1:", out)
+
     def test_history_is_read_for_private_details(self):
         self.repo.write("spikes/01-x/notes.md", self.planted["email"][1])
         code, out = self.repo.check(REAL, "--enforce-private-details")

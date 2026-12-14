@@ -526,6 +526,10 @@ class Kind:
                 address = ipaddress.ip_address(part)
             except ValueError:
                 return False
+            if address.is_multicast or (address.version == 4 and part.endswith(".0")):
+                return False
+            if address.version == 6 and len([g for g in part.split(":") if g]) < 3:
+                return False
             return address.is_global and not any(address in n for n in self.networks)
         return not any(fnmatchcase(part.lower(), a.lower()) for a in self.allowed)
 
