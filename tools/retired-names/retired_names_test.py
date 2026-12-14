@@ -229,8 +229,7 @@ class RetiredNamesBreakIts(unittest.TestCase):
                 self.assertNotIn("retired-names/map.json:", out)
 
     def test_history_keeps_its_words(self):
-        for name in ("openspec/changes/archive/2026-12-01-old/design.md", "docs/history/old.md",
-                     "docs/research/note/README.md", "spikes/01-x/notes.md", "server/vendor/x/add-on.go",
+        for name in ("openspec/changes/archive/2026-12-01-old/design.md", "server/vendor/x/add-on.go",
                      "tools/retired-names/map.json", "docs/glossary.md"):
             self.repo.write(name, "An add-on.\n")
         code, out = self.repo.check(done(REAL, "add-on"))

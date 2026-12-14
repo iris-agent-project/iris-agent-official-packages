@@ -3,8 +3,8 @@
   "repositories": {
     "core": {
       "developer": ["server/sdk/**", "contract/**", "guide/**", "site/**", "catalogue/**"],
-      "screens": ["server/web/**", "server/internal/workkinds/kinds.json", "app/**", "confirm/**", "hermes/**"],
-      "history": ["openspec/changes/archive/**", "docs/history/**", "docs/research/**", "spikes/**"],
+      "screens": ["server/web/**", "server/internal/workkinds/kinds.json"],
+      "history": ["openspec/changes/archive/**"],
       "third_party": ["server/vendor/**", "licenses/**"],
       "guard": ["tools/retired-names/**"],
       "exceptions": [
