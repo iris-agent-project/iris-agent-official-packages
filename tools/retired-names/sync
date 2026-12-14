@@ -1,0 +1,9 @@
+#!/usr/bin/env python3
+"""Copy the guard from a clean checkout of its source, with a FROM line naming the commit."""
+import sys
+
+sys.dont_write_bytecode = True
+from retired_names import main
+
+if __name__ == "__main__":
+    raise SystemExit(main(["sync", *sys.argv[1:]]))

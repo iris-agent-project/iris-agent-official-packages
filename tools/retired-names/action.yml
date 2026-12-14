@@ -1,0 +1,39 @@
+# The retired-names check, as a step. A repository checks itself out, then
+# uses this folder at a pinned commit:
+#
+#   - uses: iris-agent-project/.github/retired-names@<commit>
+#     with:
+#       repository: cloud
+#
+# The step reads only the checked-out repository and this folder. It needs
+# Python 3.9 or later and Git, which GitHub's runners have.
+name: Retired names
+description: Check a repository against the rename map, and count private details.
+inputs:
+  repository:
+    description: The repository's name in the map, such as core, cloud or packages.
+    required: true
+  glossary:
+    description: A glossary whose decided renames table the map must agree with, relative to the repository's root.
+    required: false
+    default: ''
+  enforce-private-details:
+    description: Fail on any private detail. A repository turns it on once it is clean.
+    required: false
+    default: 'false'
+runs:
+  using: composite
+  steps:
+    - name: Check retired names
+      shell: bash
+      working-directory: ${{ github.workspace }}
+      env:
+        REPOSITORY: ${{ inputs.repository }}
+        GLOSSARY: ${{ inputs.glossary }}
+        ENFORCE: ${{ inputs.enforce-private-details }}
+      run: |
+        set -euo pipefail
+        arguments=(--root . --repository "$REPOSITORY")
+        if [ -n "$GLOSSARY" ]; then arguments+=(--glossary "$GLOSSARY"); fi
+        if [ "$ENFORCE" = true ]; then arguments+=(--enforce-private-details); fi
+        python3 "$GITHUB_ACTION_PATH/check" "${arguments[@]}"
