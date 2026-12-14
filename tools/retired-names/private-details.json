@@ -1,10 +1,10 @@
 {
-  "about": "The general private-details patterns (prepare-the-rebrand, decision private-details-check): what is private in any repository, whoever keeps it. The project's own patterns (names, servers' IDs, machines' names, a home location) never sit here or in any repository that opens. Each kind's pattern is a regular expression: the first of its groups that matched is the part judged, and a match whose part an allowed glob covers isn't counted. An email address whose domain ends in a service manager's unit or a file's extension is that unit's or file's name, not an address, so those are allowed globs. An address is judged as an address: one that isn't global (private, loopback, link-local or shared) identifies no one and isn't counted, nor is one inside an allowed range, a multicast address, an IPv4 network's base (ending in .0), or IPv6 with fewer than three groups, which is a fragment of hex letters around a double colon. Reports give counts, paths and lines, never the matched text.",
+  "about": "The general private-details patterns (prepare-the-rebrand, decision private-details-check): what is private in any repository, whoever keeps it. The project's own patterns (names, servers' IDs, machines' names, a home location) never sit here or in any repository that opens. A home folder counts only where its path starts, a file:/// link's included: /home/ after a folder's name, such as a script's /root/home/, is a folder named home. Each kind's pattern is a regular expression: the first of its groups that matched is the part judged, and a match whose part an allowed glob covers isn't counted. An email address whose domain ends in a service manager's unit or a file's extension is that unit's or file's name, not an address, so those are allowed globs. An address is judged as an address: one that isn't global (private, loopback, link-local or shared) identifies no one and isn't counted, nor is one inside an allowed range, a multicast address, an IPv4 network's base (ending in .0), or IPv6 with fewer than three groups, which is a fragment of hex letters around a double colon. Reports give counts, paths and lines, never the matched text.",
   "kinds": [
     {
       "kind": "home-folder",
       "what": "a home folder's path",
-      "pattern": "(?:/Users/|/home/|[A-Za-z]:\\\\Users\\\\)([A-Za-z0-9._-]+)",
+      "pattern": "(?<![A-Za-z0-9._}-])(?:/Users/|/home/|[A-Za-z]:\\\\Users\\\\)([A-Za-z0-9._-]+)",
       "allowed": [
         "Shared",
         "runner",

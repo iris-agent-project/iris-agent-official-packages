@@ -7,7 +7,8 @@ in an archived change, in every repository's layout; AskedByMyAgent, units.Syste
 SystemCallFilter), 2.2 (a sync into a scratch folder writes the files and
 the FROM line; a glossary row the map lacks fails, naming it) and 4.1 (each
 general private-details kind is counted, and fails with the switch on,
-naming the path and line but never the matched text).
+naming the path and line but never the matched text). rename-to-my-agent's
+1.3: a break-it for each exception of its start line.
 """
 from __future__ import annotations
 
@@ -290,6 +291,57 @@ class RetiredNamesBreakIts(unittest.TestCase):
         self.assertNotIn("agent.service", out)
 
 
+class TheRenamesStartLine(unittest.TestCase):
+    """rename-to-my-agent's task 1.3: the exceptions the rename starts with, each beside a name that fails."""
+
+    def setUp(self):
+        self.repo = Repository(self)
+
+    def test_the_organizations_and_repositories_names_pass_until_the_move(self):
+        names = ["iris-agent-project", "iris-agent-core", "iris-agent-official-packages",
+                 "iris-agent-package-catalogue", "iris-agent-cloud", "iris-agent-website"]
+        self.repo.write("server/links.go", "".join(f"// github.com/{n}\n" for n in names) + "// iris\n")
+        code, out = self.repo.check(done(REAL, "Iris"))
+        self.assertEqual(1, code, out)
+        self.assertIn("server/links.go:7:", out)
+        for line in range(1, 7):
+            self.assertNotIn(f"server/links.go:{line}:", out)
+
+    def test_the_renames_own_change_is_an_exception_and_another_change_is_live(self):
+        self.repo.write("openspec/changes/rename-to-my-agent/design.md", "Iris becomes My Agent.\n")
+        self.repo.write("openspec/changes/next/design.md", "Iris keeps the key.\n")
+        code, out = self.repo.check(done(REAL, "Iris"))
+        self.assertEqual(1, code, out)
+        self.assertIn("openspec/changes/next/design.md:1:", out)
+        self.assertNotIn("rename-to-my-agent", out)
+
+    def test_canvas_39_and_the_two_kept_handoff_files_keep_their_words(self):
+        for name in ("design/canvas/project/A-Key.dc.html", "design_handoff_iris/Hermes Prototype.dc.html",
+                     "design_handoff_iris/support.js"):
+            self.repo.write(name, "<p>Your Iris holds the key.</p>\n")
+        self.repo.write("design_handoff_iris/other.js", "// Iris\n")
+        code, out = self.repo.check(done(REAL, "Iris"))
+        self.assertEqual(1, code, out)
+        self.assertIn("design_handoff_iris/other.js", out)
+        for name in ("design/canvas/", "Hermes Prototype", "support.js"):
+            self.assertNotIn(name, out)
+
+    def test_iriss_own_agent_passes_and_iris_beside_it_fails(self):
+        self.repo.write("server/web/account.js", "const own = \"Iris's own agent\";\nconst who = \"Iris\";\n")
+        code, out = self.repo.check(done(REAL, "Iris"))
+        self.assertEqual(1, code, out)
+        self.assertIn("server/web/account.js:2:", out)
+        self.assertNotIn("server/web/account.js:1:", out)
+
+    def test_the_held_entries_stay_planned_and_say_why(self):
+        for old, hold in (("Iris's own agent", "redesign"), ("the instance's agent", "redesign"), ("Steward", "revisit")):
+            with self.subTest(old=old):
+                held = entry(REAL, old)
+                self.assertEqual("planned", held["state"])
+                self.assertIn("Held", held.get("note", ""))
+                self.assertIn(hold, held["note"])
+
+
 class PrivateDetails(unittest.TestCase):
     planted = {
         "home-folder": ("notes/paths.md", "Built in " + "/Us" + "ers/someone/code/x.\n"),
@@ -334,7 +386,8 @@ class PrivateDetails(unittest.TestCase):
                            ("GitHub's no-reply address", "Committed by noreply@github.com.\n"),
                            ("an IPv4 network's base", "The block 8.8.8.0 is announced.\n"),
                            ("multicast", "mDNS asks 224.0.0.251 and ff02::fb.\n"),
-                           ("an IPv6 fragment", "Hex such as dead::beef or a::b in a colour table.\n")):
+                           ("an IPv6 fragment", "Hex such as dead::beef or a::b in a colour table.\n"),
+                           ("a folder named home", "tee /root/home/outside.out; ls /opt/x/home/.local ${dir}/home/x\n")):
             with self.subTest(kind=kind):
                 repo = Repository(self)
                 repo.write("README.md", text)
@@ -342,7 +395,10 @@ class PrivateDetails(unittest.TestCase):
                 self.assertEqual(0, code, out)
 
     def test_real_ones_beside_the_false_positives_still_fail(self):
-        for kind, text in (("email", "Built by someone@laptop.local, beside getty@tty1.service.\n"),
+        for kind, text in (("home-folder", "cd /home/someone && tee /root/home/outside.out\n"),
+                           ("a Mac home folder in a file link", "See file:///" + "Us" + "ers/someone/x.\n"),
+                           ("a Linux home folder in a file link", "See file:///home/someone/x.\n"),
+                           ("email", "Built by someone@laptop.local, beside getty@tty1.service.\n"),
                            ("address", "It answers on 2a00:1450:4001::1 and 8.8.4.4, beside 8.8.8.0.\n")):
             with self.subTest(kind=kind):
                 repo = Repository(self)
