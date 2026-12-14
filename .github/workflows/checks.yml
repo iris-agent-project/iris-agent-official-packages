@@ -1,0 +1,28 @@
+# The rebrand's retired-names guard, on every push and pull request.
+#
+# Its one source is the organization's .github repository, which is private
+# until the repositories open, and a public repository can't use a private
+# repository's action. Until then this repository runs a synced copy, in
+# tools/retired-names/, whose FROM line names the .github commit it came
+# from. Once .github is public, this workflow uses its action at a pinned
+# commit and the copy goes. Don't edit the copy: change .github, then sync.
+#
+# The repository's own tests need the SDK, which core holds, so they run
+# here once core is public.
+name: Checks
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  retired-names:
+    name: Retired names
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Retired names, from the synced copy
+        run: python3 tools/retired-names/check --repository packages

@@ -31,6 +31,10 @@ The tests in `tests/` go further than the run: they test each package's program 
 python3.14 -m unittest discover -s tests -t .
 ```
 
+## The retired-names guard
+
+[`tools/retired-names/`](tools/retired-names/README.md) is a synced copy of the rebrand's guard, which keeps retired names from coming back. Its one source is the organization's `.github` repository. That repository is private until the repositories open, and a public repository can't use a private repository's action, so this one runs the copy instead, in [its workflow](.github/workflows/checks.yml). The copy's `FROM` file names the `.github` commit it came from. Don't edit the copy: change `.github`, then sync. Once `.github` is public, the workflow uses its action and the copy goes.
+
 ## Licence
 
 This repository is licensed under the [Apache License 2.0](LICENSE).

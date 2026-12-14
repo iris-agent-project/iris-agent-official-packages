@@ -1,0 +1,9 @@
+#!/usr/bin/env python3
+"""Check a repository against the rename map, and count private details. No network or writes."""
+import sys
+
+sys.dont_write_bytecode = True
+from retired_names import main
+
+if __name__ == "__main__":
+    raise SystemExit(main(["check", *sys.argv[1:]]))

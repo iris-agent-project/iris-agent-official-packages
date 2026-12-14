@@ -1,0 +1,237 @@
+{
+  "about": "The cases the rename map's matching rule passes, read by the retired-names check's tests (retired_names_test.py) and by the Go copy checker's (server/internal/webserve/copycheck): one rule, two readers. generated is each name's written forms, null where the name can't generate them; matches is each form's matches in a text, as the matched text.",
+  "generated": [
+    {
+      "name": "Iris",
+      "forms": [
+        "Iris",
+        "iris",
+        "IRIS",
+        "iris-",
+        "iris_"
+      ]
+    },
+    {
+      "name": "Your Iris",
+      "forms": [
+        "Your Iris",
+        "your Iris",
+        "your iris",
+        "Your iris",
+        "your-iris",
+        "your_iris",
+        "yourIris",
+        "YourIris",
+        "YOUR_IRIS",
+        "youriris",
+        "YOURIRIS"
+      ]
+    },
+    {
+      "name": "this Iris",
+      "forms": [
+        "this Iris",
+        "This Iris",
+        "this iris",
+        "This iris",
+        "this-iris",
+        "this_iris",
+        "thisIris",
+        "ThisIris",
+        "THIS_IRIS",
+        "thisiris",
+        "THISIRIS"
+      ]
+    },
+    {
+      "name": "add-on",
+      "forms": [
+        "add-on",
+        "Add-on",
+        "add_on",
+        "addOn",
+        "AddOn",
+        "ADD_ON",
+        "addon",
+        "ADDON"
+      ]
+    },
+    {
+      "name": "knowledge vault",
+      "forms": [
+        "knowledge vault",
+        "Knowledge vault",
+        "Knowledge Vault",
+        "knowledge-vault",
+        "knowledge_vault",
+        "knowledgeVault",
+        "KnowledgeVault",
+        "KNOWLEDGE_VAULT",
+        "knowledgevault",
+        "KNOWLEDGEVAULT"
+      ]
+    },
+    {
+      "name": "BrowserFront",
+      "forms": [
+        "BrowserFront",
+        "browserFront",
+        "browser-front",
+        "browser_front",
+        "BROWSER_FRONT",
+        "browserfront",
+        "BROWSERFRONT"
+      ]
+    },
+    {
+      "name": "work kind",
+      "forms": [
+        "work kind",
+        "Work kind",
+        "Work Kind",
+        "work-kind",
+        "work_kind",
+        "workKind",
+        "WorkKind",
+        "WORK_KIND",
+        "workkind",
+        "WORKKIND"
+      ]
+    },
+    {
+      "name": "ProofTicket",
+      "forms": [
+        "ProofTicket",
+        "proofTicket",
+        "proof-ticket",
+        "proof_ticket",
+        "PROOF_TICKET",
+        "proofticket",
+        "PROOFTICKET"
+      ]
+    },
+    {
+      "name": "iris-package.json",
+      "forms": null
+    },
+    {
+      "name": "Iris's own agent",
+      "forms": null
+    },
+    {
+      "name": "SystemDir",
+      "forms": [
+        "SystemDir",
+        "systemDir",
+        "system-dir",
+        "system_dir",
+        "SYSTEM_DIR",
+        "systemdir",
+        "SYSTEMDIR"
+      ]
+    }
+  ],
+  "matches": [
+    {
+      "form": "iris",
+      "text": "irisDir load_iris iris-package osiris irises Irish iris2 IRIS",
+      "matches": [
+        "iris",
+        "iris",
+        "iris",
+        "irises"
+      ]
+    },
+    {
+      "form": "Iris",
+      "text": "AskedByIris IrisGrant Iris's Irish OSIris Irises",
+      "matches": [
+        "Iris",
+        "Iris",
+        "Iris",
+        "Iris",
+        "Irises"
+      ]
+    },
+    {
+      "form": "IRIS",
+      "text": "IRIS_HOME IRISGrant IRISX myIRIS IRIS2",
+      "matches": [
+        "IRIS",
+        "IRIS",
+        "IRIS"
+      ]
+    },
+    {
+      "form": "iris-",
+      "text": "iris-package xiris-y",
+      "matches": [
+        "iris-"
+      ]
+    },
+    {
+      "form": "add-on",
+      "text": "an add-on, add-ons, add-only, re-add-on",
+      "matches": [
+        "add-on",
+        "add-ons",
+        "add-on"
+      ]
+    },
+    {
+      "form": "addon",
+      "text": "addonbroker addon-broker addons",
+      "matches": [
+        "addon",
+        "addons"
+      ]
+    },
+    {
+      "form": "SystemDir",
+      "text": "units.SystemDir SystemDirs SystemDirectory initSystemDir",
+      "matches": [
+        "SystemDir",
+        "SystemDirs",
+        "SystemDir"
+      ]
+    },
+    {
+      "form": "MyAgent",
+      "text": "AskedByMyAgent MyAgentGrant MyAgents my-agent MY_AGENT_HOME",
+      "matches": [
+        "MyAgent",
+        "MyAgent",
+        "MyAgents"
+      ]
+    },
+    {
+      "form": "Your Iris",
+      "text": "Your Iris is ready. Your Irises. Your Irish",
+      "matches": [
+        "Your Iris",
+        "Your Irises"
+      ]
+    },
+    {
+      "form": "cmd/iris/",
+      "text": "server/cmd/iris/main.go server/cmd/iris-admin/main.go",
+      "matches": [
+        "cmd/iris/"
+      ]
+    },
+    {
+      "form": "\"needed\"",
+      "text": "{\"needed\": false, \"unneeded\": 1}",
+      "matches": [
+        "\"needed\""
+      ]
+    },
+    {
+      "form": "SchemeMode.SYSTEM",
+      "text": "SchemeMode.SYSTEM -> x; SchemeMode.SYSTEMS",
+      "matches": [
+        "SchemeMode.SYSTEM"
+      ]
+    }
+  ]
+}
