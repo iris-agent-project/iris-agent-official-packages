@@ -11,33 +11,9 @@
         {"path": "docs/glossary.md", "note": "The map's human reading: its decided renames and replaced words name every retired word. The map-and-glossary test reads it instead."}
       ]
     },
-    ".github": {
-      "developer": ["**"],
-      "screens": ["profile/**"],
-      "history": [],
-      "third_party": [],
-      "guard": ["retired-names/**"],
-      "exceptions": []
-    },
-    "cloud": {
-      "developer": ["contract/**", "README.md"],
-      "screens": ["relay/page/site/**"],
-      "history": [],
-      "third_party": [],
-      "guard": [],
-      "exceptions": []
-    },
-    "website": {
-      "developer": [],
-      "screens": ["src/**", "public/**", "brand/**"],
-      "history": [],
-      "third_party": ["brand/fonts/**", "package-lock.json"],
-      "guard": [],
-      "exceptions": []
-    },
     "packages": {
       "developer": ["**"],
-      "screens": ["*/iris-package.json"],
+      "screens": [],
       "history": [],
       "third_party": [],
       "guard": ["tools/retired-names/**"],
@@ -45,10 +21,34 @@
     },
     "catalogue": {
       "developer": ["**"],
-      "screens": ["list.json", "listings/**"],
+      "screens": [],
       "history": [],
       "third_party": [],
       "guard": ["tools/retired-names/**"],
+      "exceptions": []
+    },
+    "website": {
+      "developer": [],
+      "screens": ["src/**", "public/**", "design/mockup/**"],
+      "history": [],
+      "third_party": ["brand/fonts/**", "package-lock.json"],
+      "guard": [],
+      "exceptions": []
+    },
+    "cloud": {
+      "developer": ["contract/**"],
+      "screens": ["relay/page/site/**"],
+      "history": [],
+      "third_party": [],
+      "guard": [],
+      "exceptions": []
+    },
+    ".github": {
+      "developer": ["**"],
+      "screens": ["profile/**"],
+      "history": [],
+      "third_party": [],
+      "guard": ["retired-names/**"],
       "exceptions": []
     }
   },
