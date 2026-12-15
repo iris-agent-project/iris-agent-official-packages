@@ -518,12 +518,17 @@ def glossary_problems(data: dict, text: str) -> list[str]:
 
 # --- Private details -------------------------------------------------------
 
+NAT64 = ipaddress.ip_network("64:ff9b::/96")
+
+
 class Kind:
     def __init__(self, data: dict):
         self.kind, self.what = data["kind"], data["what"]
         self.pattern = re.compile(data["pattern"])
         self.allowed = data["allowed"]
         self.networks = ([ipaddress.ip_network(a) for a in self.allowed] if self.kind == "address" else [])
+        # A value allowed in one file alone, with the reason it must stay there.
+        self.allowed_at = {(a["path"], a["value"]) for a in data.get("allowed_at", [])}
 
     def counts(self, part: str) -> bool:
         if self.kind == "address":
@@ -531,6 +536,9 @@ class Kind:
                 address = ipaddress.ip_address(part)
             except ValueError:
                 return False
+            if address.version == 6 and address in NAT64:
+                # A NAT64 address is judged by the IPv4 address inside it.
+                return self.counts(str(ipaddress.IPv4Address(int(address) & 0xFFFFFFFF)))
             if address.is_multicast or (address.version == 4 and part.endswith(".0")):
                 return False
             if address.version == 6 and len([g for g in part.split(":") if g]) < 3:
@@ -538,13 +546,26 @@ class Kind:
             return address.is_global and not any(address in n for n in self.networks)
         return not any(fnmatchcase(part.lower(), a.lower()) for a in self.allowed)
 
-    def find(self, text: str) -> list[int]:
+    def find(self, text: str, path: str | None = None) -> list[int]:
         out = []
         for m in self.pattern.finditer(text):
             part = next((g for g in m.groups() if g is not None), m.group(0))
-            if self.counts(part):
-                out.append(m.start())
+            if (path, part) in self.allowed_at or not self.counts(part):
+                continue
+            if self.kind == "email" and in_userinfo(text, m.start()):
+                continue
+            out.append(m.start())
         return out
+
+
+def in_userinfo(text: str, start: int) -> bool:
+    """Whether start lies in a URL's userinfo: after its :// and before its host's next /."""
+    begin = start
+    while begin > 0 and text[begin - 1] not in " \t\r\n\"'`<>()[]":
+        begin -= 1
+    word = text[begin:start]
+    scheme = word.rfind("://")
+    return scheme >= 0 and "/" not in word[scheme + 3:]
 
 
 def private_schema_problems(data) -> list[str]:
@@ -552,9 +573,16 @@ def private_schema_problems(data) -> list[str]:
         return ["the private-details patterns are an object of about and kinds"]
     out = []
     for n, k in enumerate(data["kinds"], 1):
-        if not isinstance(k, dict) or set(k) != {"kind", "what", "pattern", "allowed"}:
-            out.append(f"private-details kind {n}: its keys are kind, what, pattern and allowed")
+        if not isinstance(k, dict) or not {"kind", "what", "pattern", "allowed"} <= set(k) <= {
+                "kind", "what", "pattern", "allowed", "allowed_at"}:
+            out.append(f"private-details kind {n}: its keys are kind, what, pattern, allowed and allowed_at")
             continue
+        for a in k.get("allowed_at", []):
+            if not isinstance(a, dict) or set(a) != {"path", "value", "why"} or not all(
+                    isinstance(a[x], str) and a[x] for x in ("path", "value", "why")):
+                out.append(f"private-details kind {k['kind']!r}: each allowed_at is a path, a value and why")
+            elif not re.fullmatch(k["pattern"], a["value"]):
+                out.append(f"private-details kind {k['kind']!r}: {a['path']}'s allowed value isn't one the pattern finds")
         try:
             Kind(k)
         except (re.error, ValueError, TypeError) as error:
@@ -583,7 +611,7 @@ def private_details(root: Path, data: dict, layout: Layout, names: list[str] | N
             continue
         starts = None
         for k in kinds:
-            found = k.find(text)
+            found = k.find(text, name)
             in_name = k.find(name)
             if not found and not in_name:
                 continue

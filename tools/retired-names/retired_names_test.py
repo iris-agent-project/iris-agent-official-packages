@@ -84,7 +84,7 @@ class TheMapsSchema(unittest.TestCase):
 
     def test_every_entry_is_planned_but_those_the_rename_has_done(self):
         done_now = {(e["old"], e["new"]) for e in REAL["entries"] if e["state"] == "done"}
-        self.assertEqual({("Lease", "admission lease"), ("capacity", "room")}, done_now)
+        self.assertEqual({("Lease", "admission lease"), ("capacity", "room"), ("carrier", "mcp-bridge"), ("the iris command", "my-agent")}, done_now)
         self.assertEqual({"planned", "done"}, {e["state"] for e in REAL["entries"]})
 
     def test_an_entry_without_a_state_fails(self):
@@ -406,6 +406,27 @@ class TheGoIdentifiersEnd(unittest.TestCase):
         self.assertIn("provisioning_capacity_test.go (its path)", out)
         self.assertNotIn("server/internal/x.go:3:", out)
 
+    def test_the_command_and_the_bridge_under_their_old_paths_fail_and_their_other_senses_pass(self):
+        self.repo.write("server/cmd/iris/main.go", "package main\n")
+        self.repo.write("guide/install.md", "Run /usr/sbin/iris status.\nThe bridge is /opt/my-agent/current/bin/carrier.\n"
+                        "A package is the carrier of its program.\nThe command is /usr/sbin/my-agent.\n")
+        code, out = self.repo.check(REAL)
+        self.assertEqual(1, code, out)
+        self.assertIn("server/cmd/iris/main.go (its path)", out)
+        self.assertIn("guide/install.md:1: 'the iris command' is retired", out)
+        self.assertIn("guide/install.md:2: 'carrier' is retired", out)
+        self.assertNotIn("guide/install.md:3:", out)
+        self.assertNotIn("guide/install.md:4:", out)
+
+    def test_the_rebrands_planning_change_keeps_its_words_and_another_change_does_not(self):
+        self.repo.write("openspec/changes/prepare-the-rebrand/inventory.md", "| sbin/iris | 4 |\n| cmd/carrier | 2 |\n")
+        self.repo.write("openspec/changes/prepare-the-rebrand/design.md", "the command, such as /usr/local/sbin/iris\n")
+        self.repo.write("openspec/changes/another-change/design.md", "run /usr/local/sbin/iris\n")
+        code, out = self.repo.check(REAL)
+        self.assertEqual(1, code, out)
+        self.assertIn("openspec/changes/another-change/design.md:1:", out)
+        self.assertNotIn("prepare-the-rebrand", out)
+
     def test_the_kept_names_pass_and_the_retired_beside_them_fail(self):
         self.repo.write("server/internal/x.go", "package x\n\nvar a = s.KeyProofTicket\nvar b = keyProofTicket\n"
                         "const c = \"key_proof_ticket\"\nvar d = store.ChangeOwnAccount\nvar e = store.ChangeSettings\n"
@@ -421,7 +442,7 @@ class PrivateDetails(unittest.TestCase):
     planted = {
         "home-folder": ("notes/paths.md", "Built in " + "/Us" + "ers/someone/code/x.\n"),
         "email": ("notes/mail.md", "Write to someone" + "@" + "home-mail.net.\n"),
-        "address": ("notes/net.md", "It answers on " + "8.8" + ".4.4 now.\n"),
+        "address": ("notes/net.md", "It answers on " + "93.184" + ".216.34 now.\n"),
     }
     allowed = ("CI runs in /home/runner/work. Mail ada@example.com or git@github.com. "
                "Hosts 192.0.2.1, 10.0.0.1, 127.0.0.1 and 2001:db8::1. Version 1.27.2.\n")
@@ -448,7 +469,7 @@ class PrivateDetails(unittest.TestCase):
                 self.assertEqual(1, code, out)
                 what = next(k["what"] for k in rn.load(rn.PRIVATE)["kinds"] if k["kind"] == kind)
                 self.assertIn(f"{name}:2: {what}", out)
-                for secret in ("someone", "home-mail", "8.8.4.4"):
+                for secret in ("someone", "home-mail", "93.184.216.34"):
                     self.assertNotIn(secret, out)
 
     def test_allowed_values_pass_with_the_switch_on(self):
@@ -474,13 +495,54 @@ class PrivateDetails(unittest.TestCase):
                            ("a Mac home folder in a file link", "See file:///" + "Us" + "ers/someone/x.\n"),
                            ("a Linux home folder in a file link", "See file:///home/someone/x.\n"),
                            ("email", "Built by someone@laptop.local, beside getty@tty1.service.\n"),
-                           ("address", "It answers on 2a00:1450:4001::1 and 8.8.4.4, beside 8.8.8.0.\n")):
+                           ("address", "It answers on 2a00:1450:4001::1 and 93.184.216.34, beside 8.8.8.0.\n"),
+                           ("a NAT64 address of a public one", "It answers on 64:ff9b::5db8:d822.\n"),
+                           ("an email beside a URL", "See https://models.example.com/v1 or write to someone@provider.io.\n"),
+                           ("an allowed edge in another file", "It answers on 172.32.0.1.\n"),
+                           ("a person's own calendar", "Share it with team@group.calendar.google.com.\n")):
             with self.subTest(kind=kind):
                 repo = Repository(self)
                 repo.write("notes.md", text)
                 code, out = repo.check(REAL, "--enforce-private-details")
                 self.assertEqual(1, code, out)
                 self.assertIn("notes.md:1:", out)
+
+    def test_the_resolvers_nat64_userinfo_openssh_and_the_holiday_calendar_pass_with_the_switch_on(self):
+        for kind, text in (("the public resolvers", "Ask 1.1.1.1, 8.8.4.4, 9.9.9.9 or 2606:4700:4700:0:0:0:0:1111.\n"),
+                           ("a NAT64 address of an allowed one", "Reach 64:ff9b::1.1.1.1 or 64:ff9b::c000:201.\n"),
+                           ("a URL's userinfo", "Offer https://user@provider.io/v1 or https://user:pass@provider.io/v1.\n"),
+                           ("OpenSSH's algorithm names", "KexAlgorithms sntrup761x25519-sha512@openssh.com\n"),
+                           ("Google's public holiday calendar", "HOLIDAYS = \"en.usa#holiday@group.v.calendar.google.com\"\n"),
+                           ("its address in a URL", "GET /calendar/v3/calendars/en.usa%23holiday@group.v.calendar.google.com/events\n")):
+            with self.subTest(kind=kind):
+                repo = Repository(self)
+                repo.write("README.md", text)
+                code, out = repo.check(REAL, "--enforce-private-details")
+                self.assertEqual(0, code, out)
+
+    def test_an_allowed_edge_passes_in_its_file_alone(self):
+        self.repo.write("server/internal/announce/announce_test.go", "var public = \"172.32.0.1\"\n")
+        self.repo.write("server/internal/announce/other_test.go", "var public = \"172.32.0.1\"\n")
+        code, out = self.repo.check(REAL, "--enforce-private-details")
+        self.assertEqual(1, code, out)
+        self.assertIn("server/internal/announce/other_test.go:1:", out)
+        self.assertNotIn("announce_test.go", out)
+
+    def test_an_allowed_at_without_its_reason_or_with_a_value_the_pattern_misses_is_refused(self):
+        data = rn.load(rn.PRIVATE)
+        kinds = {k["kind"]: k for k in data["kinds"]}
+        kinds["address"]["allowed_at"] = [{"path": "x.go", "value": "172.32.0.1"}]
+        self.assertTrue(any("allowed_at" in p for p in rn.private_schema_problems(data)))
+        kinds["address"]["allowed_at"] = [{"path": "x.go", "value": "not an address", "why": "w"}]
+        self.assertTrue(any("isn't one the pattern finds" in p for p in rn.private_schema_problems(data)))
+
+    def test_the_vendored_android_skill_is_a_third_partys(self):
+        self.repo.write(".claude/skills/android-permissions-security/SKILL.md", "Use this@Outer.\nmail x@kotlin-label.io\n")
+        self.repo.write(".claude/skills/our-skill/SKILL.md", "mail x@kotlin-label.io\n")
+        code, out = self.repo.check(REAL, "--enforce-private-details")
+        self.assertEqual(1, code, out)
+        self.assertIn(".claude/skills/our-skill/SKILL.md:1:", out)
+        self.assertNotIn("android-permissions-security", out)
 
     def test_history_is_read_for_private_details(self):
         self.repo.write("spikes/01-x/notes.md", self.planted["email"][1])
