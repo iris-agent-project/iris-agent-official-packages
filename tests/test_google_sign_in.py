@@ -14,7 +14,7 @@ from urllib.parse import parse_qs, parse_qsl, urlsplit
 from tests import google_doubles as d
 from tests.google_doubles import Answer, Net, PartError, Store, fake, signin
 
-ORIGIN = "https://iris.example.org"
+ORIGIN = "https://instance.example.org"
 CALENDAR = ["https://www.googleapis.com/auth/calendar.events.readonly", "https://www.googleapis.com/auth/calendar.events"]
 
 
@@ -119,18 +119,18 @@ class Start(Case):
                          "E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM")
 
     def test_an_origin_not_as_a_browser_writes_one_is_refused_before_anything_is_asked(self):
-        for origin in ("", "iris.example.org", "https://", "ftp://iris.example.org", "https://Iris.example.org",
-                       "https://iris.example.org/", "https://iris.example.org:443", "http://iris.example.org:80",
-                       "https://iris.example.org:0443", "https://iris.example.org:99999", "https://iris.example.org:",
-                       "https://u@iris.example.org", "https://iris.example.org/path", "https://iris..example.org",
-                       "https://-iris.example.org", "https://" + "a" * 300, None, 7):
+        for origin in ("", "instance.example.org", "https://", "ftp://instance.example.org", "https://Instance.example.org",
+                       "https://instance.example.org/", "https://instance.example.org:443", "http://instance.example.org:80",
+                       "https://instance.example.org:0443", "https://instance.example.org:99999", "https://instance.example.org:",
+                       "https://u@instance.example.org", "https://instance.example.org/path", "https://instance..example.org",
+                       "https://-instance.example.org", "https://" + "a" * 300, None, 7):
             with self.subTest(origin=origin):
                 self.refuses("failed", self.connect, origin)
         self.assertEqual(self.store.begun, 0)
 
     def test_an_origin_as_a_browser_writes_one_is_taken(self):
-        for origin in ("https://iris.example.org", "http://localhost:8080", "http://127.0.0.1:3000", "https://[::1]:8443",
-                       "https://iris.example.org:8443", "http://iris.example.org:443"):
+        for origin in ("https://instance.example.org", "http://localhost:8080", "http://127.0.0.1:3000", "https://[::1]:8443",
+                       "https://instance.example.org:8443", "http://instance.example.org:443"):
             with self.subTest(origin=origin):
                 self.assertIn("#return=", self.connect(origin))
 

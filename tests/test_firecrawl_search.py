@@ -233,7 +233,7 @@ class TheLog(Search):
             "search.answered", "tool.answered", "extract.answered", "tool.answered", "tool.failed", "tool.bad-input"])
         self.assertEqual(events[0]["counts"], {"results": 3})
         self.assertEqual(events[2]["counts"], {"pages": 3, "failed": 2})
-        for kept_out in ("iris", "flowers", "secret", "example", "http"):
+        for kept_out in ("spring", "flowers", "secret", "example", "http"):
             self.assertNotIn(kept_out, logged)
 
 
