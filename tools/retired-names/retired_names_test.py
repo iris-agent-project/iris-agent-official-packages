@@ -84,7 +84,45 @@ class TheMapsSchema(unittest.TestCase):
 
     def test_every_entry_is_planned_but_those_the_rename_has_done(self):
         done_now = {(e["old"], e["new"]) for e in REAL["entries"] if e["state"] == "done"}
-        self.assertEqual({("Lease", "admission lease"), ("capacity", "room"), ("carrier", "mcp-bridge"), ("the iris command", "my-agent")}, done_now)
+        # By the map's position. Rename-to-my-agent groups 4 and 5 (23, 29, 50,
+        # 59), and task 6.6: the 31 its set completed.
+        self.assertEqual({
+            ('Your Iris', 'the system'),  # 2
+            ('this Iris', 'the system'),  # 3
+            ('On its own', 'Always allowed'),  # 6
+            ('Asks you first', 'Asks you each time'),  # 7
+            ('Use for this task', 'Allow once'),  # 8
+            ('Keep for future tasks', 'Always allow'),  # 9
+            ('Ask me first', 'Asks you each time'),  # 10
+            ('Connect [agent]', 'Add a model key'),  # 12
+            ('sign-in', 'your sign-in at [site]'),  # 13
+            ('holds', 'has'),  # 14
+            ('add-on broker', 'egress proxy'),  # 19
+            ('Lease', 'admission lease'),  # 23
+            ('carrier', 'mcp-bridge'),  # 29
+            ('persona', 'Look'),  # 33
+            ('skin', 'Look'),  # 34
+            ('fingerprint', 'digest'),  # 36
+            ('app key', 'application credentials'),  # 37
+            ('agent-mcp', 'Agent MCP'),  # 39
+            ("the add-on's connection to the system", 'the extension API'),  # 41
+            ('addon-credentials', 'extension credentials component'),  # 42
+            ('person', 'user'),  # 43
+            ('Soul', 'Personality'),  # 44
+            ('Not connected yet', 'Needs a model key'),  # 45
+            ('memory', "the machine's memory"),  # 46
+            ('the iris command', 'my-agent'),  # 50
+            ('requires: provider', 'requires: credential-store'),  # 52
+            ('needed', 'required'),  # 53
+            ('moment', 'scope'),  # 54
+            ('held', 'paused'),  # 56
+            ('lines', 'entries'),  # 58
+            ('capacity', 'room'),  # 59
+            ('gate', 'milestone'),  # 62
+            ('built-in', 'built-in only for what the release ships'),  # 64
+            ('MyAgent', 'system'),  # 65
+            ('system', 'device'),  # 67
+        }, done_now)
         self.assertEqual({"planned", "done"}, {e["state"] for e in REAL["entries"]})
 
     def test_an_entry_without_a_state_fails(self):
