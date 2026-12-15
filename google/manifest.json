@@ -4,7 +4,7 @@
   "sdk": "0.2",
   "name": "Google",
   "maker": "The My Agent Project",
-  "summary": "Reads and changes events in Google Calendar and tasks in Google Tasks, with the account's own Google account.",
+  "summary": "Reads and changes events in Google Calendar and tasks in Google Tasks, with each user's own Google account.",
   "kind": "service",
   "provides": "none",
   "reaches": [],
@@ -27,7 +27,7 @@
        ],
        "through": {
          "token": "https://account-linking-972174195251.us-central1.run.app/v1/google/token",
-         "name": "Iris account linking",
+         "name": "My Agent account linking",
          "sees": ["each hour's access to your Google account as it passes"],
          "keeps": ["nothing"]
        }
@@ -36,7 +36,7 @@
   "needs": [
     {
       "id": "calendar",
-      "name": "Calendar",
+      "name": "Google Calendar",
       "scopes": [
         {
           "id": "https://www.googleapis.com/auth/calendar.events.readonly",
@@ -65,7 +65,7 @@
     },
     {
       "id": "tasks",
-      "name": "Tasks",
+      "name": "Google Tasks",
       "scopes": [
         {
           "id": "https://www.googleapis.com/auth/tasks.readonly",
