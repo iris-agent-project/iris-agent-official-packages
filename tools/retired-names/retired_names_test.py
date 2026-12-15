@@ -84,7 +84,7 @@ class TheMapsSchema(unittest.TestCase):
 
     def test_every_entry_is_planned_but_those_the_rename_has_done(self):
         done_now = {(e["old"], e["new"]) for e in REAL["entries"] if e["state"] == "done"}
-        self.assertEqual({("Lease", "admission lease")}, done_now)
+        self.assertEqual({("Lease", "admission lease"), ("capacity", "room")}, done_now)
         self.assertEqual({"planned", "done"}, {e["state"] for e in REAL["entries"]})
 
     def test_an_entry_without_a_state_fails(self):
@@ -337,6 +337,16 @@ class TheRenamesStartLine(unittest.TestCase):
         self.assertIn("tools/other.py:1:", out)
         self.assertNotIn("rename_inventory", out)
 
+    def test_the_spikes_before_the_rename_keep_their_words_and_a_new_one_follows_the_rules(self):
+        for name in ("spikes/02-carrier/run.sh", "spikes/08-tool-part/part.py", "spikes/15-add-on-worker/stage.py"):
+            self.repo.write(name, "# an add-on for Iris\n")
+        self.repo.write("spikes/40-next/run.sh", "# an add-on\n")
+        code, out = self.repo.check(done(REAL, "add-on", "Iris"))
+        self.assertEqual(1, code, out)
+        self.assertIn("spikes/40-next/run.sh:1:", out)
+        for name in ("02-carrier", "08-tool-part", "15-add-on-worker"):
+            self.assertNotIn(name, out)
+
     def test_iriss_own_agent_passes_and_iris_beside_it_fails(self):
         self.repo.write("server/web/account.js", "const own = \"Iris's own agent\";\nconst who = \"Iris\";\n")
         code, out = self.repo.check(done(REAL, "Iris"))
@@ -385,6 +395,15 @@ class TheGoIdentifiersEnd(unittest.TestCase):
         code, out = self.repo.check(REAL)
         self.assertEqual(1, code, out)
         self.assertIn("server/internal/x.go:4: 'Lease' is retired from internal; say 'admission lease'", out)
+        self.assertNotIn("server/internal/x.go:3:", out)
+
+    def test_the_machines_room_under_its_old_name_fails_and_capacitys_other_senses_pass(self):
+        self.repo.write("server/internal/x.go", "package x\n\nvar seats = queue.Capacity\nvar r = ProvisioningCapacity\n")
+        self.repo.write("server/internal/provisioning_capacity_test.go", "package x\n")
+        code, out = self.repo.check(REAL)
+        self.assertEqual(1, code, out)
+        self.assertIn("server/internal/x.go:4: 'capacity' is retired from internal; say 'room'", out)
+        self.assertIn("provisioning_capacity_test.go (its path)", out)
         self.assertNotIn("server/internal/x.go:3:", out)
 
     def test_the_kept_names_pass_and_the_retired_beside_them_fail(self):
