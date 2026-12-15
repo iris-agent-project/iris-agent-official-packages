@@ -1,11 +1,11 @@
 """The Firecrawl search package's program: web_search and web_extract.
 
-The declaration beside this folder, iris-package.json, says what each tool
+The declaration beside this folder, manifest.json, says what each tool
 takes and gives back. This file holds the function behind each. A request
 asks Iris for the account's Firecrawl key for its call and sends it at its
 declared place, through the worker's broker. Nothing here logs or raises a query, a URL or a page's text.
 """
-from iris_sdk import Failure, credentials, http, log, serve, tool
+from my_agent_sdk import Failure, credentials, http, log, serve, tool
 
 SEARCH = "https://api.firecrawl.dev/v2/search"
 SCRAPE = "https://api.firecrawl.dev/v2/scrape"

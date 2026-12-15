@@ -1,9 +1,9 @@
 {
   "id": "google",
-  "version": "0.2.2",
+  "version": "0.2.3",
   "sdk": "0.2",
   "name": "Google",
-  "maker": "Iris",
+  "maker": "The My Agent Project",
   "summary": "Reads and changes events in Google Calendar and tasks in Google Tasks, with the account's own Google account.",
   "kind": "service",
   "provides": "none",

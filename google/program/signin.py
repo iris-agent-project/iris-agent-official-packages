@@ -550,7 +550,7 @@ def _finish_code(error):
     code = getattr(error, "code", None)
     if code == "busy":
         return "connect-busy"
-    if code in ("no-sign-in", "no-ticket"):
+    if code in ("no-sign-in", "no-act"):
         return "connect-ended"
     if code == "no-refresh-token":
         return "not-connectable"

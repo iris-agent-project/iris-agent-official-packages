@@ -5,9 +5,9 @@ import json
 import os
 import unittest
 
-from iris_sdk import _schema
-from iris_sdk_dev import conformance
-from iris_sdk_dev import folder
+from my_agent_sdk import _schema
+from my_agent_sdk_dev import conformance
+from my_agent_sdk_dev import folder
 from tests import support as base
 
 SEARCH = base.package("firecrawl-search")
@@ -261,7 +261,7 @@ class AsDeclared(unittest.TestCase):
         self.assertTrue(verdict["ok"], verdict)
         held = sorted(os.path.relpath(os.path.join(top, name), SEARCH) for top, _, names in os.walk(SEARCH)
                       if "__pycache__" not in top for name in names)
-        self.assertEqual(held, ["conformance.json", "fakes/firecrawl.py", "iris-package.json", "program/main.py"])
+        self.assertEqual(held, ["conformance.json", "fakes/firecrawl.py", "manifest.json", "program/main.py"])
 
 
 @base.starts_a_program

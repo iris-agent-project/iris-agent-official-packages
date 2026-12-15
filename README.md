@@ -1,13 +1,13 @@
 # Iris's official packages
 
-This repository holds the add-on packages that the Iris project makes. Iris is a self-hosted platform for a personal AI agent. A package is what an administrator adds to an instance of Iris: one folder whose top holds a declaration, `iris-package.json`.
+This repository holds the add-on packages that the Iris project makes. Iris is a self-hosted platform for a personal AI agent. A package is what an administrator adds to an instance of Iris: one folder whose top holds a declaration, `manifest.json`.
 
 The Iris project writes this repository. Each package is one folder:
 
 | Folder | Package |
 |---|---|
-| [`firecrawl-search`](firecrawl-search/iris-package.json) | Firecrawl search: the tools `web_search` and `web_extract` through Firecrawl, with the account's own key, for heavier use |
-| [`google`](google/iris-package.json) | Google: tools that read and change events in Google Calendar and tasks in Google Tasks, with the account's own Google account |
+| [`firecrawl-search`](firecrawl-search/manifest.json) | Firecrawl search: the tools `web_search` and `web_extract` through Firecrawl, with the account's own key, for heavier use |
+| [`google`](google/manifest.json) | Google: tools that read and change events in Google Calendar and tasks in Google Tasks, with the account's own Google account |
 
 ## How a package reaches an instance
 
@@ -22,7 +22,7 @@ A package is its folder at one commit, with no archive. Nothing is built, and no
 You check a package with the Iris SDK's conformance run, which proves the package against a fake of each service it reaches. The SDK carries no fake of any service: each package brings its own, in its folder's `fakes/`, and its `conformance.json` names them. With the SDK installed, run this command from the repository's top:
 
 ```sh
-iris-sdk check firecrawl-search
+my-agent-sdk check firecrawl-search
 ```
 
 The tests in `tests/` go further than the run: they test each package's program and each of its fakes, and run each package's conformance run. They aren't part of any package. To run them, run this command from the repository's top with the release's Python, 3.14, and the SDK installed:

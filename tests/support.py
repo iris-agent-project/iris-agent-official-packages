@@ -13,12 +13,12 @@ import os
 import sys
 import unittest
 
-from iris_sdk_dev import conformance
-from iris_sdk_dev import definition
-from iris_sdk_dev import fake_part
-from iris_sdk_dev import folder as package_folder
-from iris_sdk_dev import standin_broker
-from iris_sdk_dev import view
+from my_agent_sdk_dev import conformance
+from my_agent_sdk_dev import definition
+from my_agent_sdk_dev import fake_component
+from my_agent_sdk_dev import folder as package_folder
+from my_agent_sdk_dev import standin_broker
+from my_agent_sdk_dev import view
 
 TOP = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -35,7 +35,7 @@ def package(name):
 
 def declared(folder):
     """A package's declaration."""
-    with open(os.path.join(folder, "iris-package.json"), "rb") as held:
+    with open(os.path.join(folder, "manifest.json"), "rb") as held:
         return json.loads(held.read().decode("utf-8"))
 
 
@@ -65,10 +65,10 @@ class Started(object):
         case.assertTrue(verdict["ok"], verdict)
         entries, chosen = accepted
         contents = {entry.path.decode("utf-8"): entry.content() for entry in entries}
-        declaration = json.loads(contents["iris-package.json"].decode("utf-8"))
+        declaration = json.loads(contents["manifest.json"].decode("utf-8"))
         self.broker = standin_broker.Broker(standin_broker.addresses(declaration), fakes, standin_broker.place_of(declaration), scopes=standin_broker.scopes_of(declaration))
         case.addCleanup(self.broker.close)
-        self.part = fake_part.Part(declaration, self.broker)
+        self.part = fake_component.Component(declaration, self.broker)
         case.addCleanup(self.part.close)
         # The connection a package with a connected account calls with.
         self.connection = self.part.seed() if self.part.needs else None
@@ -84,7 +84,7 @@ class Started(object):
         call = self.part.open_call(name)
         try:
             return self.program.ask("tools/call", {"name": name, "arguments": arguments,
-                                                   "_meta": {"iris/call": call}})["result"]
+                                                   "_meta": {"my-agent/call": call}})["result"]
         finally:
             self.part.close_call(call)
 

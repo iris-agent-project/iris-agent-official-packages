@@ -7,8 +7,8 @@ import os
 import unittest
 from urllib.parse import parse_qs, urlsplit
 
-from iris_sdk import _schema
-from iris_sdk_dev import conformance
+from my_agent_sdk import _schema
+from my_agent_sdk_dev import conformance
 from tests import support as base
 
 GOOGLE = base.package("google")
