@@ -34,8 +34,9 @@ name appears in a live path of a layer it names:
 A form matches where its ends meet a word's ends, a camel join included:
 `iris` in `irisDir`, `load_iris` and `iris-package`, and `Iris` in
 `AskedByIris`, but not `iris` in `osiris` or `Irish`. A form that ends in a
-lower-case letter also matches its plural (`s`, `es`). The Go copy checker
-implements the same rule; forms-cases.json holds the cases both pass.
+letter also matches its plural, in its own case (`s`, `es`; `S`, `ES`). The
+Go copy checker implements the same rule; forms-cases.json holds the cases
+both pass.
 
 The private-details check (private-details.json) counts the general
 patterns in every file, history included, and fails only when the
@@ -148,11 +149,15 @@ def _end(text: str, j: int, form: str) -> int | None:
                 return k
         return None
     if last in UPPER:
-        if j < n and (text[j] in LOWER or text[j] in DIGITS):
-            return None
-        if j < n and text[j] in UPPER and not (j + 1 < n and text[j + 1] in LOWER):
-            return None
-        return j
+        for k, suffix in ((j, ""), (j + 1, "S"), (j + 2, "ES")):
+            if text[j:k] != suffix or k > n:
+                continue
+            if k < n and (text[k] in LOWER or text[k] in DIGITS):
+                continue
+            if k < n and text[k] in UPPER and not (k + 1 < n and text[k + 1] in LOWER):
+                continue
+            return k
+        return None
     if last in DIGITS:
         return None if j < n and text[j] in DIGITS else j
     return j

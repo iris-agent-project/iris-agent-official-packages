@@ -155,10 +155,12 @@
     },
     {
       "form": "IRIS",
-      "text": "IRIS_HOME IRISGrant IRISX myIRIS IRIS2",
+      "text": "IRIS_HOME IRISGrant IRISX myIRIS IRIS2 IRISES IRISESX ADD_IRIS_S",
       "matches": [
         "IRIS",
         "IRIS",
+        "IRIS",
+        "IRISES",
         "IRIS"
       ]
     },
@@ -230,7 +232,18 @@
       "form": "SchemeMode.SYSTEM",
       "text": "SchemeMode.SYSTEM -> x; SchemeMode.SYSTEMS",
       "matches": [
-        "SchemeMode.SYSTEM"
+        "SchemeMode.SYSTEM",
+        "SchemeMode.SYSTEMS"
+      ]
+    },
+    {
+      "form": "DECLARATION",
+      "text": "DECLARATIONS DECLARATIONSList DECLARATIONSX DECLARATIONSet DECLARATION_FILE",
+      "matches": [
+        "DECLARATIONS",
+        "DECLARATIONS",
+        "DECLARATION",
+        "DECLARATION"
       ]
     }
   ]

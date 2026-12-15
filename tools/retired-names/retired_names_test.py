@@ -328,6 +328,15 @@ class TheRenamesStartLine(unittest.TestCase):
         for name in ("design/canvas/", "Hermes Prototype", "support.js"):
             self.assertNotIn(name, out)
 
+    def test_the_rename_inventory_keeps_its_fixtures_words_and_another_tool_does_not(self):
+        self.repo.write("tools/rename_inventory_test.py", "iris, listener, kind = report[\"entries\"]\n")
+        self.repo.write("tools/rename_inventory.py", "FORMS = (\"Iris\", \"add-on\")\n")
+        self.repo.write("tools/other.py", "iris = 1\n")
+        code, out = self.repo.check(done(REAL, "Iris", "listener"))
+        self.assertEqual(1, code, out)
+        self.assertIn("tools/other.py:1:", out)
+        self.assertNotIn("rename_inventory", out)
+
     def test_iriss_own_agent_passes_and_iris_beside_it_fails(self):
         self.repo.write("server/web/account.js", "const own = \"Iris's own agent\";\nconst who = \"Iris\";\n")
         code, out = self.repo.check(done(REAL, "Iris"))

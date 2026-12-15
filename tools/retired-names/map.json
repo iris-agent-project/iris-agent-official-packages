@@ -9,6 +9,7 @@
       "guard": ["tools/retired-names/**"],
       "exceptions": [
         {"path": "docs/glossary.md", "note": "The map's human reading: its decided renames and replaced words name every retired word. The map-and-glossary test reads it instead."},
+        {"path": "tools/rename_inventory*.py", "note": "The rename's inventory of retired names (prepare-the-rebrand), like the guard: its rules and its test's fixture are the retired words."},
         {"path": "openspec/changes/rename-to-my-agent/**", "note": "The rename's own change, which names every old name while it's open (rename-to-my-agent, exceptions-until-the-move). It goes when the change is archived to maintainers."}
       ]
     },
