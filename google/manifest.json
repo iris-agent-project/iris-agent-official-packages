@@ -1,6 +1,6 @@
 {
   "id": "google",
-  "version": "0.2.3",
+  "version": "0.2.4",
   "sdk": "0.2",
   "name": "Google",
   "maker": "The My Agent Project",
@@ -9,7 +9,7 @@
   "provides": "none",
   "reaches": [],
   "requirements": [
-    {"id": "google", "requires": "credential", "kind": "oauth2", "needed": true, "moment": "use", "appKey": "publisher",
+    {"id": "google", "requires": "credential", "kind": "oauth2", "required": true, "moment": "use", "appKey": "publisher",
      "place": {"kind": "bearer"},
      "oauth2": {
        "authorize": "https://accounts.google.com/o/oauth2/v2/auth",

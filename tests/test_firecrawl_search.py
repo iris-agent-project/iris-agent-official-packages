@@ -1,4 +1,4 @@
-"""The Firecrawl search package: its declaration and its conformance run, and
+"""The Firecrawl search package: its manifest and its conformance run, and
 its program, started in a view like a worker's, behind the SDK's stand-in
 broker and the package's own fake of Firecrawl."""
 import json
@@ -256,7 +256,7 @@ class AsDeclared(unittest.TestCase):
             self.assertGreaterEqual(tool["budget"], 1)
         self.assertEqual([tool["name"] for tool in declared["tools"]], ["web_search", "web_extract"])
 
-    def test_its_folder_holds_its_declaration_its_program_and_what_the_run_needs(self):
+    def test_its_folder_holds_its_manifest_its_program_and_what_the_run_needs(self):
         verdict = folder.take(SEARCH)
         self.assertTrue(verdict["ok"], verdict)
         held = sorted(os.path.relpath(os.path.join(top, name), SEARCH) for top, _, names in os.walk(SEARCH)

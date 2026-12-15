@@ -33,7 +33,7 @@ signin = _load("program/signin.py")
 
 OAUTH2 = signin.oauth2_of(DECLARED)
 NEEDS = signin.needs_of(DECLARED)
-# Each need's scopes, by their ids: what Iris asks a sign-in for when every
+# Each need's scopes, by their ids: what the system asks a sign-in for when every
 # scope was left on at install.
 SCOPES = {need["id"]: [scope["id"] for scope in need["scopes"]] for need in DECLARED["needs"]}
 RELAY = OAUTH2["through"]["token"]
@@ -50,7 +50,7 @@ def unb64(text):
 
 
 class PartError(Exception):
-    """A failure of the add-on credentials part: its closed code."""
+    """A failure of the extension credentials component: its closed code."""
 
     def __init__(self, code):
         super().__init__(code)
@@ -63,7 +63,7 @@ class Begun(object):
 
 
 class Store(object):
-    """What Iris holds for the program: one ES256 key, the pending sign-in,
+    """What the system holds for the program: one ES256 key, the pending sign-in,
     and the connection. Each bracket the program works under is one of its
     brackets, made by connect, finish, renewal or disconnect. scopes is
     what a sign-in is asked for: the need's scopes left on, every one unless

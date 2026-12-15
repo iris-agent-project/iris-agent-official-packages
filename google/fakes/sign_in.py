@@ -452,7 +452,7 @@ def answer(method, path, headers, body):
         given = dict(parse_qsl(target.fragment, keep_blank_values=True))
         address = urlsplit(given.get("authorize", ""))
         if sorted(given) != ["authorize", "return"] or address.path != "/o/oauth2/v2/auth":
-            return _oauth_error(400, "invalid_request", "Start again from Iris:")
+            return _oauth_error(400, "invalid_request", "Start again from the system:")
         return _authorize(address.query)
     if where == "/v1/google/token":
         if method != "POST":

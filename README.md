@@ -1,8 +1,8 @@
-# Iris's official packages
+# My Agent's official packages
 
-This repository holds the add-on packages that the Iris project makes. Iris is a self-hosted platform for a personal AI agent. A package is what an administrator adds to an instance of Iris: one folder whose top holds a declaration, `manifest.json`.
+This repository holds the extension packages that The My Agent Project makes. My Agent is a self-hosted platform for a personal AI agent. A package is what an administrator adds to an instance of My Agent: one folder whose top holds a manifest, `manifest.json`.
 
-The Iris project writes this repository. Each package is one folder:
+The My Agent Project writes this repository. Each package is one folder:
 
 | Folder | Package |
 |---|---|
@@ -19,7 +19,7 @@ A package is its folder at one commit, with no archive. Nothing is built, and no
 
 ## Check a package
 
-You check a package with the Iris SDK's conformance run, which proves the package against a fake of each service it reaches. The SDK carries no fake of any service: each package brings its own, in its folder's `fakes/`, and its `conformance.json` names them. With the SDK installed, run this command from the repository's top:
+You check a package with the My Agent SDK's conformance run, which proves the package against a fake of each service it reaches. The SDK carries no fake of any service: each package brings its own, in its folder's `fakes/`, and its `conformance.json` names them. With the SDK installed, run this command from the repository's top:
 
 ```sh
 my-agent-sdk check firecrawl-search

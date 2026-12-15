@@ -3,7 +3,7 @@ account, renewing its access and disconnecting it. The program's sign-in
 module runs against doubles of the SDK's credentials and HTTP and against the
 package's own fake of Google's sign-in and the relay. These are the linker's
 tests that still apply to a provider's logic, ported when the linker left
-Iris, and the credentials contract's conformance scenarios as far as they are
+the system, and the credentials contract's conformance scenarios as far as they are
 pure logic."""
 import base64
 import hashlib
@@ -227,7 +227,7 @@ class Finish(Case):
         self.assertEqual(scope, "https://www.googleapis.com/auth/tasks.readonly https://www.googleapis.com/auth/tasks openid email")
 
     def test_a_sign_in_asking_one_scope_sends_google_that_scope_alone(self):
-        # Install left only the read scope on: Iris asks for it alone.
+        # Install left only the read scope on: the system asks for it alone.
         self.store.scopes = ["https://www.googleapis.com/auth/calendar.events.readonly"]
         start = self.connect()
         scope = parse_qs(urlsplit(parse_qs(start.partition("#")[2])["authorize"][0]).query)["scope"][0]

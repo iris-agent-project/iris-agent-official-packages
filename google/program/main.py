@@ -1,8 +1,8 @@
 """The Google package's program: Calendar's and Tasks' tools.
 
-The declaration beside this folder, manifest.json, says what each tool
+The manifest beside this folder, manifest.json, says what each tool
 takes and gives back, and which need each belongs to. This file holds the
-function behind each. A tool asks Iris for the access token of the account's
+function behind each. A tool asks the system for the access token of the account's
 Google connection for its call, and sends it at its declared place; the
 worker's broker holds the request to the addresses declared under the tool's
 need. The account's sign-in, its renewal and its disconnect are the program's
@@ -243,7 +243,7 @@ def tasks_change_task(id, **given):
 
 
 def google():
-    """Google's sign-in, over the SDK's own credentials and HTTP, read from this package's declaration."""
+    """Google's sign-in, over the SDK's own credentials and HTTP, read from this package's manifest."""
     folder = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     with open(os.path.join(folder, "manifest.json"), "rb") as held:
         declared = json.loads(held.read().decode("utf-8"))

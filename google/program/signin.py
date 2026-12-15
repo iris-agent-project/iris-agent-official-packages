@@ -2,7 +2,7 @@
 and disconnecting it.
 
 Google's sign-in is OAuth 2.0 with PKCE (RFC 7636), and its tokens are bound
-to a key with DPoP (RFC 9449). The program does all of it. Iris keeps the
+to a key with DPoP (RFC 9449). The program does all of it. The system keeps the
 tokens and the key, and answers a few operations over the SDK's credentials:
 the state of a sign-in, a signed proof, a save. This file makes no request
 and reads no credential except through the two objects it is given:
@@ -17,7 +17,7 @@ A call to a token address goes through the publisher's relay, which adds the
 registration's client ID and secret; the revocation goes to Google itself.
 Nothing here logs or raises a token, a code, a verifier or a proof, and a
 failure says one closed code. A provider's own error code and description
-pass through as given, bounded, as the contract for an add-on's credentials
+pass through as given, bounded, as the contract for an extension's credentials
 says they may.
 """
 import base64
@@ -115,23 +115,23 @@ def scope_of(scopes, identity):
     return out
 
 
-def needs_of(declaration):
-    """The ids of the declaration's needs. A sign-in names one of them, and
-    asks Google for the scopes Iris gives with it: those left on."""
-    return [need["id"] for need in declaration.get("needs", ())]
+def needs_of(manifest):
+    """The ids of the manifest's needs. A sign-in names one of them, and
+    asks Google for the scopes the system gives with it: those left on."""
+    return [need["id"] for need in manifest.get("needs", ())]
 
 
-def oauth2_of(declaration):
-    """The oauth2 member of the declaration's one credential requirement."""
-    for one in declaration.get("requirements", ()):
+def oauth2_of(manifest):
+    """The oauth2 member of the manifest's one credential requirement."""
+    for one in manifest.get("requirements", ()):
         if one.get("requires") == "credential" and "oauth2" in one:
             return one["oauth2"]
-    raise ValueError("a declaration with no sign-in")
+    raise ValueError("a manifest with no sign-in")
 
 
 def authorize_address(oauth2, scopes, state, code_challenge):
     """The address the account's browser goes to at the provider. It asks
-    exactly the scopes Iris gives, and the declaration doesn't ask Google to
+    exactly the scopes the system gives, and the manifest doesn't ask Google to
     fold in an earlier grant (include_granted_scopes), so that the token holds
     no scope an administrator turned off or the account didn't tick."""
     query = [
@@ -293,9 +293,9 @@ def bounded(provider, description):
 class Google(object):
     """Google's sign-in, over the SDK's credentials and its HTTP.
 
-    oauth2 is the declaration's `oauth2` member, and needs is its needs' ids
+    oauth2 is the manifest's `oauth2` member, and needs is its needs' ids
     (needs_of). One of these holds the sign-ins
-    under way, which is why a restart of the program ends them: Iris keeps
+    under way, which is why a restart of the program ends them: the system keeps
     the sign-in's state, and the verifier lives only here.
     """
 
@@ -320,7 +320,7 @@ class Google(object):
         try:
             if begun.need not in self.needs:
                 raise ActRefusal("failed")
-            # Exactly the scopes Iris asks this sign-in for: those of the
+            # Exactly the scopes the system asks this sign-in for: those of the
             # need left on at install.
             scopes = begun.scopes
             held = verifier()
@@ -383,7 +383,7 @@ class Google(object):
 
     def renew(self):
         """One renewal, under the renewal the SDK holds. It says what became
-        of it: `renewed`, `skipped` where Iris no longer holds the renewal's
+        of it: `renewed`, `skipped` where the system no longer holds the renewal's
         refresh token for this program, `stale` where a sign-in moved the
         connection meanwhile, or the outcome it reported with renewal_failed:
         `invalid_grant`, `invalid_dpop_proof`, `refused` or `unreachable`."""
@@ -412,9 +412,9 @@ class Google(object):
 
     def disconnect(self):
         """The disconnect act: the revocation at Google, and what became of
-        it told to Iris. Where Google took it or said it was already gone,
+        it told to the system. Where Google took it or said it was already gone,
         the connection is forgotten and this answers. Where Google refused or
-        didn't answer, Iris leaves the connection, and this raises
+        didn't answer, the system leaves the connection, and this raises
         ActRefusal."""
         refresh = self.creds.refresh_token()
         outcome, provider, description = self._revoke(refresh)
@@ -445,7 +445,7 @@ class Google(object):
         try:
             self.creds.drop_sign_in()
         except Exception:
-            # The sweep of Iris's directory ends it.
+            # The sweep of the system's directory ends it.
             pass
 
     def _sweep(self):
@@ -534,7 +534,7 @@ def _refusal(said):
 
 
 def _outcome(said):
-    """A renewal's failure as the outcome Iris records."""
+    """A renewal's failure as the outcome the system records."""
     if said.kind == "provider":
         if said.provider in ("invalid_grant", "invalid_dpop_proof"):
             return said.provider

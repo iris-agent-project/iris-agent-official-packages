@@ -2,8 +2,8 @@
 
 Where each package is, a fake of a package's own loaded as the conformance
 run loads it, and a package's program started in a view like a worker's,
-behind the SDK's stand-ins for the worker's broker and for Iris's add-on
-credentials part. The tests need the Iris
+behind the SDK's stand-ins for the worker's broker and for the system's
+extension credentials component. The tests need the My Agent
 SDK to import, and a program starts only on the Python the SDK's definition
 names: a test that starts one is skipped on any other.
 """
@@ -34,7 +34,7 @@ def package(name):
 
 
 def declared(folder):
-    """A package's declaration."""
+    """A package's manifest."""
     with open(os.path.join(folder, "manifest.json"), "rb") as held:
         return json.loads(held.read().decode("utf-8"))
 
@@ -65,10 +65,10 @@ class Started(object):
         case.assertTrue(verdict["ok"], verdict)
         entries, chosen = accepted
         contents = {entry.path.decode("utf-8"): entry.content() for entry in entries}
-        declaration = json.loads(contents["manifest.json"].decode("utf-8"))
-        self.broker = standin_broker.Broker(standin_broker.addresses(declaration), fakes, standin_broker.place_of(declaration), scopes=standin_broker.scopes_of(declaration))
+        manifest = json.loads(contents["manifest.json"].decode("utf-8"))
+        self.broker = standin_broker.Broker(standin_broker.addresses(manifest), fakes, standin_broker.place_of(manifest), scopes=standin_broker.scopes_of(manifest))
         case.addCleanup(self.broker.close)
-        self.part = fake_component.Component(declaration, self.broker)
+        self.part = fake_component.Component(manifest, self.broker)
         case.addCleanup(self.part.close)
         # The connection a package with a connected account calls with.
         self.connection = self.part.seed() if self.part.needs else None
