@@ -82,8 +82,10 @@ class TheMapsSchema(unittest.TestCase):
         self.assertEqual([], rn.schema_problems(REAL))
         self.assertEqual([], rn.private_schema_problems(rn.load(rn.PRIVATE)))
 
-    def test_every_entry_starts_planned(self):
-        self.assertEqual({"planned"}, {e["state"] for e in REAL["entries"]})
+    def test_every_entry_is_planned_but_those_the_rename_has_done(self):
+        done_now = {(e["old"], e["new"]) for e in REAL["entries"] if e["state"] == "done"}
+        self.assertEqual({("Lease", "admission lease")}, done_now)
+        self.assertEqual({"planned", "done"}, {e["state"] for e in REAL["entries"]})
 
     def test_an_entry_without_a_state_fails(self):
         broken = copy.deepcopy(REAL)
@@ -341,6 +343,51 @@ class TheRenamesStartLine(unittest.TestCase):
                 self.assertIn("Held", held.get("note", ""))
                 self.assertIn(hold, held["note"])
 
+
+
+class TheGoIdentifiersEnd(unittest.TestCase):
+    """rename-to-my-agent's group 2: the run-together forms, and the names Go and the browser own beside the system's."""
+
+    def setUp(self):
+        self.repo = Repository(self)
+
+    def test_each_run_together_form_fails_when_its_entry_is_done(self):
+        for old, written in (("Iris", "irislayout"), ("Iris", "Irisside"), ("add-on", "addonaddress"),
+                             ("listener", "listenerclient"), ("view", "viewbuild")):
+            with self.subTest(written=written):
+                repo = Repository(self)
+                repo.write("server/internal/x.go", f"package x\n\nvar {written} = 1\n")
+                code, out = repo.check(done(REAL, old))
+                self.assertEqual(1, code, out)
+                self.assertIn("server/internal/x.go:3:", out)
+
+    def test_gos_and_the_browsers_listeners_pass_and_the_systems_fails(self):
+        self.repo.write("server/internal/x.go", "package x\n\nvar l net.Listener\nvar u *net.UnixListener\n"
+                        "var t *net.TCPListener\nvar f = net.FileListener\nvar s tls.Listener\n"
+                        "const js = `addEventListener(); removeEventListener()`\nvar w components.Listener\n")
+        code, out = self.repo.check(done(REAL, "listener"))
+        self.assertEqual(1, code, out)
+        self.assertIn("server/internal/x.go:9:", out)
+        for line in range(3, 9):
+            self.assertNotIn(f"server/internal/x.go:{line}:", out)
+
+    def test_the_admission_leases_old_name_fails_now_that_group_2_has_done_it(self):
+        self.repo.write("server/internal/x.go", "package x\n\nvar l assurance.AdmissionLease\nvar o assurance.Lease\n")
+        code, out = self.repo.check(REAL)
+        self.assertEqual(1, code, out)
+        self.assertIn("server/internal/x.go:4: 'Lease' is retired from internal; say 'admission lease'", out)
+        self.assertNotIn("server/internal/x.go:3:", out)
+
+    def test_the_kept_names_pass_and_the_retired_beside_them_fail(self):
+        self.repo.write("server/internal/x.go", "package x\n\nvar a = s.KeyProofTicket\nvar b = keyProofTicket\n"
+                        "const c = \"key_proof_ticket\"\nvar d = store.ChangeOwnAccount\nvar e = store.ChangeSettings\n"
+                        "var f = store.ChangeInstall\nvar g = store.ChangeTurnOn\nvar h ProofTicket\nvar i store.Change\n")
+        code, out = self.repo.check(done(REAL, "ProofTicket", "store.Change"))
+        self.assertEqual(1, code, out)
+        self.assertIn("server/internal/x.go:10:", out)
+        self.assertIn("server/internal/x.go:11:", out)
+        for line in range(3, 10):
+            self.assertNotIn(f"server/internal/x.go:{line}:", out)
 
 class PrivateDetails(unittest.TestCase):
     planted = {
