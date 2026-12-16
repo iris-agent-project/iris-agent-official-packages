@@ -57,6 +57,18 @@
         "*@openssh.com",
         "holiday@group.v.calendar.google.com",
         "en.usa%23holiday@group.v.calendar.google.com"
+      ],
+      "allowed_at": [
+        {
+          "path": "server/webapp/src/fonts/agent/righteous-OFL.txt",
+          "value": "astigma@astigmatic.com",
+          "why": "the font's copyright notice, which its licence requires kept as written"
+        },
+        {
+          "path": "server/webapp/src/fonts/agent/vt323-OFL.txt",
+          "value": "peter.hull@oikoi.com",
+          "why": "the font's copyright notice, which its licence requires kept as written"
+        }
       ]
     },
     {
