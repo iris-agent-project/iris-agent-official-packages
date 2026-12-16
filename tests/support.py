@@ -79,7 +79,7 @@ class Started(object):
         self.program.handshake()
 
     def call(self, name, arguments):
-        """A call's result. The call is opened as the gateway opens one, and
+        """A call's result. The call is opened as the Agent MCP opens one, and
         closed after."""
         call = self.part.open_call(name)
         try:
