@@ -85,9 +85,10 @@ class TheMapsSchema(unittest.TestCase):
     def test_every_entry_is_planned_but_those_the_rename_has_done(self):
         done_now = {(e["old"], e["new"]) for e in REAL["entries"] if e["state"] == "done"}
         # By the map's position. Rename-to-my-agent groups 4 and 5 (23, 29, 50,
-        # 59), task 6.6 (31 entries), and task 9.1: every entry but the
-        # fence's three (1, 40, 51), the held (47, 48, 49) and the move's six.
+        # 59), task 6.6 (31 entries), and task 9.1: every entry but the held
+        # (47, 48, 49) and the move's six.
         self.assertEqual({
+            ('Iris', 'My Agent'),  # 1
             ('Your Iris', 'the system'),  # 2
             ('this Iris', 'the system'),  # 3
             ('knowledge vault', 'knowledge base'),  # 4
@@ -126,6 +127,7 @@ class TheMapsSchema(unittest.TestCase):
             ('app key', 'application credentials'),  # 37
             ('Iris Agent MCP', 'Agent MCP'),  # 38
             ('agent-mcp', 'Agent MCP'),  # 39
+            ('the gateway', 'Agent MCP'),  # 40
             ("the add-on's connection to the system", 'the extension API'),  # 41
             ('addon-credentials', 'extension credentials component'),  # 42
             ('person', 'user'),  # 43
@@ -133,6 +135,7 @@ class TheMapsSchema(unittest.TestCase):
             ('Not connected yet', 'Needs a model key'),  # 45
             ('memory', "the machine's memory"),  # 46
             ('the iris command', 'my-agent'),  # 50
+            ('iris', 'a name of its own for each'),  # 51
             ('requires: provider', 'requires: credential-store'),  # 52
             ('needed', 'required'),  # 53
             ('moment', 'scope'),  # 54
@@ -255,10 +258,11 @@ class RetiredNamesBreakIts(unittest.TestCase):
         self.repo.write("README.md", "A repository.\n")
 
     def test_a_planned_entry_counts_and_does_not_fail(self):
-        self.repo.write("server/declared.go", 'const name = "iris-package.json"\n')
+        # A held entry stays planned: Iris was the example until it was done.
+        self.repo.write("server/declared.go", 'const name = "Steward"\n')
         code, out = self.repo.check(REAL, "--counts")
         self.assertEqual(0, code, out)
-        self.assertIn("planned 'Iris' -> 'My Agent' [all]: 1 enforced", out)
+        self.assertIn("planned 'Steward' -> 'not shown for now' [internal]: 1 enforced", out)
 
     def test_a_done_name_in_code_fails_naming_the_file_the_line_and_the_replacement(self):
         self.repo.write("server/declared.go", 'package declared\n\nconst name = "iris-package.json"\n')
@@ -279,10 +283,11 @@ class RetiredNamesBreakIts(unittest.TestCase):
         self.assertIn("server/web/index.html:1:", out)
 
     def test_a_screens_entry_is_counted_here_and_left_to_the_copy_checker(self):
-        self.repo.write("server/web/index.html", "<p>Your Iris is ready.</p>\n")
-        code, out = self.repo.check(done(REAL, "Your Iris"), "--counts")
+        # "Your Iris" was the example until Iris, an entry for every layer, was done.
+        self.repo.write("server/web/index.html", "<p>Asks you first.</p>\n")
+        code, out = self.repo.check(done(REAL, "Asks you first"), "--counts")
         self.assertEqual(0, code, out)
-        self.assertIn("done    'Your Iris' -> 'the system' [screens]: 0 enforced, 1 in screen paths", out)
+        self.assertIn("done    'Asks you first' -> 'Asks you each time' [screens]: 0 enforced, 1 in screen paths", out)
 
     def test_a_done_name_fails_in_every_repositorys_live_code_and_its_guard_copy_passes(self):
         for repository, layout in REAL["repositories"].items():
@@ -543,7 +548,7 @@ class PrivateDetails(unittest.TestCase):
         self.assertEqual(0, code, out)
 
     def test_the_known_false_positives_pass_with_the_switch_on(self):
-        for kind, text in (("a unit's name", "Wants=getty@tty1.service and iris-x@main.socket, in default.wants.\n"),
+        for kind, text in (("a unit's name", "Wants=getty@tty1.service and web-x@main.socket, in default.wants.\n"),
                            ("a file's name", "Keys sit in agent@host.key and site@host.pem.\n"),
                            ("GitHub's no-reply address", "Committed by noreply@github.com.\n"),
                            ("an IPv4 network's base", "The block 8.8.8.0 is announced.\n"),
