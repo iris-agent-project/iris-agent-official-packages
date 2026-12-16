@@ -85,25 +85,46 @@ class TheMapsSchema(unittest.TestCase):
     def test_every_entry_is_planned_but_those_the_rename_has_done(self):
         done_now = {(e["old"], e["new"]) for e in REAL["entries"] if e["state"] == "done"}
         # By the map's position. Rename-to-my-agent groups 4 and 5 (23, 29, 50,
-        # 59), and task 6.6: the 31 its set completed.
+        # 59), task 6.6 (31 entries), and task 9.1: every entry but the
+        # fence's three (1, 40, 51), the held (47, 48, 49) and the move's six.
         self.assertEqual({
             ('Your Iris', 'the system'),  # 2
             ('this Iris', 'the system'),  # 3
+            ('knowledge vault', 'knowledge base'),  # 4
+            ('vault', 'knowledge base'),  # 5
             ('On its own', 'Always allowed'),  # 6
             ('Asks you first', 'Asks you each time'),  # 7
             ('Use for this task', 'Allow once'),  # 8
             ('Keep for future tasks', 'Always allow'),  # 9
             ('Ask me first', 'Asks you each time'),  # 10
+            ('principal', 'who owns this'),  # 11
             ('Connect [agent]', 'Add a model key'),  # 12
             ('sign-in', 'your sign-in at [site]'),  # 13
             ('holds', 'has'),  # 14
+            ('add-on', 'extension'),  # 15
+            ('kind', 'type'),  # 16
+            ('work kind', 'work type'),  # 17
+            ('part', 'component'),  # 18
             ('add-on broker', 'egress proxy'),  # 19
+            ('start gate', 'start permit'),  # 20
+            ('proof lease', 'admission lease'),  # 21
+            ('ProofTicket', 'admission lease'),  # 22
             ('Lease', 'admission lease'),  # 23
+            ('stage', 'probe mode'),  # 24
+            ('listener', 'web server'),  # 25
+            ('lay-down', 'provision'),  # 26
+            ('work line', 'work event'),  # 27
+            ('view', 'sandbox'),  # 28
             ('carrier', 'mcp-bridge'),  # 29
+            ('declaration', 'manifest'),  # 30
+            ('persona', 'theme'),  # 31
+            ('skin', 'theme'),  # 32
             ('persona', 'Look'),  # 33
             ('skin', 'Look'),  # 34
+            ('verdict', 'result'),  # 35
             ('fingerprint', 'digest'),  # 36
             ('app key', 'application credentials'),  # 37
+            ('Iris Agent MCP', 'Agent MCP'),  # 38
             ('agent-mcp', 'Agent MCP'),  # 39
             ("the add-on's connection to the system", 'the extension API'),  # 41
             ('addon-credentials', 'extension credentials component'),  # 42
@@ -115,12 +136,18 @@ class TheMapsSchema(unittest.TestCase):
             ('requires: provider', 'requires: credential-store'),  # 52
             ('needed', 'required'),  # 53
             ('moment', 'scope'),  # 54
+            ('BrowserFront', 'browser controller'),  # 55
             ('held', 'paused'),  # 56
+            ('catalogue of permissions', 'permission list'),  # 57
             ('lines', 'entries'),  # 58
             ('capacity', 'room'),  # 59
+            ('store.Change', 'grant change'),  # 60
+            ('Lease', 'placement'),  # 61
             ('gate', 'milestone'),  # 62
+            ('ticket', 'act'),  # 63
             ('built-in', 'built-in only for what the release ships'),  # 64
             ('MyAgent', 'system'),  # 65
+            ('system', 'unit or service manager'),  # 66
             ('system', 'device'),  # 67
         }, done_now)
         self.assertEqual({"planned", "done"}, {e["state"] for e in REAL["entries"]})
@@ -421,11 +448,12 @@ class TheGoIdentifiersEnd(unittest.TestCase):
     def test_gos_and_the_browsers_listeners_pass_and_the_systems_fails(self):
         self.repo.write("server/internal/x.go", "package x\n\nvar l net.Listener\nvar u *net.UnixListener\n"
                         "var t *net.TCPListener\nvar f = net.FileListener\nvar s tls.Listener\n"
-                        "const js = `addEventListener(); removeEventListener()`\nvar w components.Listener\n")
+                        "const js = `addEventListener(); removeEventListener()`\nvar w components.Listener\n"
+                        "var c = h.Listener.Close\nvar k = handed{Listener: l}\nconst o = `listener \"tcp\" {}`\n")
         code, out = self.repo.check(done(REAL, "listener"))
         self.assertEqual(1, code, out)
         self.assertIn("server/internal/x.go:9:", out)
-        for line in range(3, 9):
+        for line in [*range(3, 9), 10, 11, 12]:
             self.assertNotIn(f"server/internal/x.go:{line}:", out)
 
     def test_the_admission_leases_old_name_fails_now_that_group_2_has_done_it(self):
