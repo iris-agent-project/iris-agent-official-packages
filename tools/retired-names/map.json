@@ -3,9 +3,9 @@
   "repositories": {
     "core": {
       "developer": ["server/sdk/**", "contract/**", "guide/**", "site/**", "catalogue/**"],
-      "screens": ["server/web/**", "server/internal/worktypes/types.json"],
+      "screens": ["server/webapp/src/words/**", "server/internal/worktypes/types.json"],
       "history": ["openspec/changes/archive/**", "tools/context-adapter-migration.json", "tools/moved-paths.json", "server/sdk/measure/results/**", "design/canvas/**", "design/sign-in-canvas/**", "openspec/changes/redesign-the-screens/screen-inventory.md", "design_handoff_iris/Hermes Prototype.dc.html", "design_handoff_iris/support.js", "spikes/02-carrier/**", "spikes/08-tool-part/**", "spikes/15-add-on-worker/**"],
-      "third_party": ["server/vendor/**", "server/web/fonts/**", "licenses/**", ".claude/skills/android-permissions-security/**", ".agents/skills/android-permissions-security/**"],
+      "third_party": ["server/vendor/**", "server/webapp/src/fonts/**", "licenses/**", ".claude/skills/android-permissions-security/**", ".agents/skills/android-permissions-security/**", "android/gradle/verification-metadata.xml", "android/design/fonts/**"],
       "guard": ["tools/retired-names/**"],
       "exceptions": [
         {"path": "docs/glossary.md", "note": "The map's human reading: its decided renames and replaced words name every retired word. The map-and-glossary test reads it instead."},
@@ -20,7 +20,20 @@
       "history": [],
       "third_party": [],
       "guard": ["tools/retired-names/**"],
-      "exceptions": []
+      "exceptions": [
+        {
+          "path": "1password/**",
+          "note": "1Password's own word for where it keeps items, a third party's: the package's addresses, the library's names and what people read there."
+        },
+        {
+          "path": "build/1password/**",
+          "note": "The same, in the build of 1Password's library."
+        },
+        {
+          "path": "tests/test_1password.py",
+          "note": "The same, in the package's tests."
+        }
+      ]
     },
     "catalogue": {
       "developer": ["**"],
@@ -64,7 +77,6 @@
     {"phrase": "iris-agent-package-catalogue", "note": "A repository's name until the move, which removes this exception as it flips entry 71."},
     {"phrase": "iris-agent-cloud", "note": "A repository's name until the move, which removes this exception as it flips entry 72."},
     {"phrase": "iris-agent-website", "note": "A repository's name until the move, which removes this exception as it flips entry 73."},
-    {"phrase": "Iris's own agent", "note": "Held on today's screens until the redesign's build, which draws no such screen (rename-to-my-agent, removals-wait-for-the-redesign). The build removes this exception as it flips entry 47."},
     {"phrase": "SystemCallFilter", "note": "systemd's setting."},
     {"phrase": "SystemCallErrorNumber", "note": "systemd's setting."},
     {"phrase": "SystemCallArchitectures", "note": "systemd's setting."},
@@ -105,6 +117,9 @@
     {"phrase": "tls.Listener", "note": "Go's field and type name (crypto/tls)."},
     {"phrase": "addEventListener", "note": "The browser's DOM method."},
     {"phrase": "removeEventListener", "note": "The browser's DOM method."},
+    {"phrase": "WebMessageListener", "note": "androidx.webkit's interface and its WebViewCompat.addWebMessageListener, the standard way an app talks to its page view (build-the-android-app)."},
+    {"phrase": "WEB_MESSAGE_LISTENER", "note": "androidx.webkit's WebViewFeature.WEB_MESSAGE_LISTENER feature flag."},
+    {"phrase": "tls.NewListener", "note": "Go's function (crypto/tls)."},
     {"phrase": "KeyProofTicket", "note": "A ticket to prove a key (store.Ticket), not the admission lease: ProofTicket meets it by a camel join (rename-to-my-agent, task 2.1's kept names)."},
     {"phrase": "keyProofTicket", "note": "The same call's name in the requests package."},
     {"phrase": "key_proof_ticket", "note": "The same call's name on the directory's path."},
@@ -587,10 +602,10 @@
     {"row": "\"Not connected yet\" (an agent's health)", "old": "Not connected yet", "new": "Needs a model key", "layers": ["screens"], "forms": ["Not connected yet"], "state": "done"},
     {"row": "memory, for the machine's RAM", "old": "memory", "new": "the machine's memory", "layers": ["screens"], "forms": ["The most memory", "Add memory", "floor of memory", "in memory and storage", "more memory than its share"], "state": "done",
      "note": "Memory alone is the agent's, so only the screens' phrases that can mean only the machine's are matched; the system's Memory row, and a part's memory in the protections' findings, are review's."},
-    {"row": "\"Iris's own agent\", \"the instance's agent\"; Steward", "old": "Iris's own agent", "new": "not shown for now", "layers": ["screens"], "forms": ["Iris's own agent"], "state": "planned",
-     "note": "Held for the redesign's build (rename-to-my-agent, removals-wait-for-the-redesign). Its phrase is an exception until then, so the Iris entry can flip."},
-    {"row": "\"Iris's own agent\", \"the instance's agent\"; Steward", "old": "the instance's agent", "new": "not shown for now", "layers": ["screens"], "forms": ["the instance's agent", "The instance's agent"], "state": "planned",
-     "note": "Held for the redesign's build (rename-to-my-agent, removals-wait-for-the-redesign)."},
+    {"row": "\"Iris's own agent\", \"the instance's agent\"; Steward", "old": "Iris's own agent", "new": "not shown for now", "layers": ["screens"], "forms": ["Iris's own agent"], "state": "done",
+     "note": "Enforced since the redesign's build (rename-to-my-agent task 10.5): no screen shows it, and documents say \"the system's own agent\"."},
+    {"row": "\"Iris's own agent\", \"the instance's agent\"; Steward", "old": "the instance's agent", "new": "not shown for now", "layers": ["screens"], "forms": ["the instance's agent", "The instance's agent"], "state": "done",
+     "note": "Enforced since the redesign's build (rename-to-my-agent task 10.5): no screen shows it."},
     {"row": "\"Iris's own agent\", \"the instance's agent\"; Steward", "old": "Steward", "new": "not shown for now", "layers": ["internal"], "forms": ["Steward"], "state": "planned",
      "note": "Held for the product owner's revisit of the system's own agent (rename-to-my-agent, steward-held): the name, the instance-agent spec and every test keep it until then. The proving scripts' lowercase steward names the system's own agent, which this row doesn't decide."},
     {"row": "the `iris` command", "old": "the iris command", "new": "my-agent", "layers": ["all"], "forms": ["sbin/iris", "cmd/iris/", "bin/iris"], "state": "done",
