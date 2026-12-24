@@ -85,8 +85,8 @@ class TheMapsSchema(unittest.TestCase):
     def test_every_entry_is_planned_but_those_the_rename_has_done(self):
         done_now = {(e["old"], e["new"]) for e in REAL["entries"] if e["state"] == "done"}
         # By the map's position. Rename-to-my-agent groups 4 and 5 (23, 29, 50,
-        # 59), task 6.6 (31 entries), and task 9.1: every entry but the held
-        # (47, 48, 49) and the move's six.
+        # 59), task 6.6 (31 entries), task 9.1 and task 10.5: every entry but
+        # the held Steward (49) and the move's six.
         self.assertEqual({
             ('Iris', 'My Agent'),  # 1
             ('Your Iris', 'the system'),  # 2
@@ -134,6 +134,8 @@ class TheMapsSchema(unittest.TestCase):
             ('Soul', 'Personality'),  # 44
             ('Not connected yet', 'Needs a model key'),  # 45
             ('memory', "the machine's memory"),  # 46
+            ("Iris's own agent", 'not shown for now'),  # 47
+            ("the instance's agent", 'not shown for now'),  # 48
             ('the iris command', 'my-agent'),  # 50
             ('iris', 'a name of its own for each'),  # 51
             ('requires: provider', 'requires: credential-store'),  # 52
@@ -277,14 +279,14 @@ class RetiredNamesBreakIts(unittest.TestCase):
         self.assertIn("server/add-ons/list.go (its path): 'add-on' is retired", out)
 
     def test_a_done_name_in_a_screens_file_fails_when_its_entry_covers_every_layer(self):
-        self.repo.write("server/web/index.html", "<p>An add-on is ready.</p>\n")
+        self.repo.write("server/webapp/src/words/index.json", "<p>An add-on is ready.</p>\n")
         code, out = self.repo.check(done(REAL, "add-on"))
         self.assertEqual(1, code)
-        self.assertIn("server/web/index.html:1:", out)
+        self.assertIn("server/webapp/src/words/index.json:1:", out)
 
     def test_a_screens_entry_is_counted_here_and_left_to_the_copy_checker(self):
         # "Your Iris" was the example until Iris, an entry for every layer, was done.
-        self.repo.write("server/web/index.html", "<p>Asks you first.</p>\n")
+        self.repo.write("server/webapp/src/words/index.json", "<p>Asks you first.</p>\n")
         code, out = self.repo.check(done(REAL, "Asks you first"), "--counts")
         self.assertEqual(0, code, out)
         self.assertIn("done    'Asks you first' -> 'Asks you each time' [screens]: 0 enforced, 1 in screen paths", out)
@@ -417,20 +419,23 @@ class TheRenamesStartLine(unittest.TestCase):
         for name in ("02-carrier", "08-tool-part", "15-add-on-worker"):
             self.assertNotIn(name, out)
 
-    def test_iriss_own_agent_passes_and_iris_beside_it_fails(self):
-        self.repo.write("server/web/account.js", "const own = \"Iris's own agent\";\nconst who = \"Iris\";\n")
+    def test_iriss_own_agent_fails_now_that_its_hold_has_ended(self):
+        # rename-to-my-agent task 10.5: the redesign is built, so its phrase
+        # is no exception, and Iris in it fails as Iris anywhere does.
+        self.repo.write("server/webapp/src/words/account.ts", "const own = \"Iris's own agent\";\nconst who = \"Iris\";\n")
         code, out = self.repo.check(done(REAL, "Iris"))
         self.assertEqual(1, code, out)
-        self.assertIn("server/web/account.js:2:", out)
-        self.assertNotIn("server/web/account.js:1:", out)
+        self.assertIn("server/webapp/src/words/account.ts:1:", out)
+        self.assertIn("server/webapp/src/words/account.ts:2:", out)
 
-    def test_the_held_entries_stay_planned_and_say_why(self):
-        for old, hold in (("Iris's own agent", "redesign"), ("the instance's agent", "redesign"), ("Steward", "revisit")):
+    def test_the_redesign_ended_two_holds_and_steward_stays_held(self):
+        for old in ("Iris's own agent", "the instance's agent"):
             with self.subTest(old=old):
-                held = entry(REAL, old)
-                self.assertEqual("planned", held["state"])
-                self.assertIn("Held", held.get("note", ""))
-                self.assertIn(hold, held["note"])
+                self.assertEqual("done", entry(REAL, old)["state"])
+        held = entry(REAL, "Steward")
+        self.assertEqual("planned", held["state"])
+        self.assertIn("Held", held.get("note", ""))
+        self.assertIn("revisit", held["note"])
 
 
 
