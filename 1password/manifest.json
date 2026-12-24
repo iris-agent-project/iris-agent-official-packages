@@ -50,7 +50,16 @@
   ],
   "requirements": [
     {"id": "key", "requires": "credential", "kind": "key", "required": true, "moment": "use", "appKey": "none",
-     "place": {"kind": "none"}}
+     "place": {"kind": "none"},
+     "howToGet": {
+       "steps": [
+         "On 1password.com, open Developer, then Directory. Under Infrastructure Secrets Management, select Other, then Create a Service Account.",
+         "Name it. Leave out the right to make vaults, which isn't used.",
+         "Choose the vaults your agents may use. For each, open its settings and choose reading and writing. You can't change this later.",
+         "Create the account, and copy its token. 1Password shows it once."
+       ],
+       "page": "https://www.1password.dev/service-accounts/get-started"
+     }}
   ],
   "needs": [],
   "device": [],
