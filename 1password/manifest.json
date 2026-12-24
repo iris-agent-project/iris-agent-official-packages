@@ -1,0 +1,65 @@
+{
+  "id": "1password",
+  "version": "0.1.0",
+  "sdk": "0.2",
+  "name": "1Password",
+  "maker": "The My Agent Project",
+  "summary": "Lets your agents use the logins and keys you keep in 1Password, and save new ones there.",
+  "kind": "credential-store",
+  "provides": "none",
+  "reaches": [
+    {"host": "my.1password.com", "paths": [
+      {"path": "/api/v3/auth/start", "methods": ["POST"]},
+      {"path": "/api/v1/device", "methods": ["POST"]},
+      {"path": "/api/v2/auth", "methods": ["POST"]},
+      {"path": "/api/v2/auth/confirm-key", "methods": ["POST"]},
+      {"path": "/api/v2/auth/complete", "methods": ["POST"]},
+      {"path": "/api/v2/account/keysets", "methods": ["GET"]},
+      {"path": "/api/v1/vaults", "methods": ["GET"]},
+      {"path": "/api/v3/vault/{vault}", "methods": ["GET"]},
+      {"path": "/api/v1/vault/{vault}/items/overviews", "methods": ["GET"]},
+      {"path": "/api/v1/vault/{vault}/item/{item}", "methods": ["GET"]},
+      {"path": "/api/v3/vault/{vault}/{version}/items", "methods": ["PATCH"]}
+    ]},
+    {"host": "my.1password.ca", "paths": [
+      {"path": "/api/v3/auth/start", "methods": ["POST"]},
+      {"path": "/api/v1/device", "methods": ["POST"]},
+      {"path": "/api/v2/auth", "methods": ["POST"]},
+      {"path": "/api/v2/auth/confirm-key", "methods": ["POST"]},
+      {"path": "/api/v2/auth/complete", "methods": ["POST"]},
+      {"path": "/api/v2/account/keysets", "methods": ["GET"]},
+      {"path": "/api/v1/vaults", "methods": ["GET"]},
+      {"path": "/api/v3/vault/{vault}", "methods": ["GET"]},
+      {"path": "/api/v1/vault/{vault}/items/overviews", "methods": ["GET"]},
+      {"path": "/api/v1/vault/{vault}/item/{item}", "methods": ["GET"]},
+      {"path": "/api/v3/vault/{vault}/{version}/items", "methods": ["PATCH"]}
+    ]},
+    {"host": "my.1password.eu", "paths": [
+      {"path": "/api/v3/auth/start", "methods": ["POST"]},
+      {"path": "/api/v1/device", "methods": ["POST"]},
+      {"path": "/api/v2/auth", "methods": ["POST"]},
+      {"path": "/api/v2/auth/confirm-key", "methods": ["POST"]},
+      {"path": "/api/v2/auth/complete", "methods": ["POST"]},
+      {"path": "/api/v2/account/keysets", "methods": ["GET"]},
+      {"path": "/api/v1/vaults", "methods": ["GET"]},
+      {"path": "/api/v3/vault/{vault}", "methods": ["GET"]},
+      {"path": "/api/v1/vault/{vault}/items/overviews", "methods": ["GET"]},
+      {"path": "/api/v1/vault/{vault}/item/{item}", "methods": ["GET"]},
+      {"path": "/api/v3/vault/{vault}/{version}/items", "methods": ["PATCH"]}
+    ]}
+  ],
+  "requirements": [
+    {"id": "key", "requires": "credential", "kind": "key", "required": true, "moment": "use", "appKey": "none",
+     "place": {"kind": "none"}}
+  ],
+  "needs": [],
+  "device": [],
+  "agents": {"limit": "any", "shareKey": false},
+  "settings": [],
+  "tools": [],
+  "store": {
+    "cannotReach": "It can't reach 1Password's built-in vaults: Personal, Private, Employee and the first Shared vault. To use a login from one, copy it to a vault you made. It can't yet reach an account with its own address, such as company.1password.com.",
+    "withdraw": "On 1password.com, open Developer, then Service accounts, choose yours, and select Revoke Token."
+  },
+  "program": {"form": "python"}
+}

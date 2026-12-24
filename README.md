@@ -6,6 +6,7 @@ The My Agent Project writes this repository. Each package is one folder:
 
 | Folder | Package |
 |---|---|
+| [`1password`](1password/README.md) | 1Password: lets agents use the logins and keys an account keeps in 1Password, and saves new ones there |
 | [`firecrawl-search`](firecrawl-search/manifest.json) | Firecrawl search: the tools `web_search` and `web_extract` through Firecrawl, with the account's own key, for heavier use |
 | [`google`](google/manifest.json) | Google: tools that read and change events in Google Calendar and tasks in Google Tasks, with the account's own Google account |
 
@@ -15,7 +16,7 @@ A package here isn't offered to any instance until the project's catalogue names
 
 A push to this repository publishes nothing by itself. The push reaches instances when the project moves the package's line to the pushed commit. A line moves only to a higher version.
 
-A package is its folder at one commit, with no archive. Nothing is built, and no dependency is fetched. A file outside a package's folder, such as this page, isn't part of any package.
+A package is its folder at one commit, with no archive. An instance builds nothing and fetches no dependency. A file outside a package's folder, such as this page, isn't part of any package.
 
 ## Check a package
 
@@ -24,6 +25,14 @@ You check a package with the My Agent SDK's conformance run, which proves the pa
 ```sh
 my-agent-sdk check firecrawl-search
 ```
+
+The `1password` package carries a compiled library, which only the project's own packages may. Check it on Linux, and say it's the project's:
+
+```sh
+my-agent-sdk check --official 1password
+```
+
+[`build/1password`](build/1password/README.md) says how the library is built, and pins what goes in and what comes out.
 
 The tests in `tests/` go further than the run: they test each package's program and each of its fakes, and run each package's conformance run. They aren't part of any package. To run them, run this command from the repository's top with the release's Python, 3.14, and the SDK installed:
 

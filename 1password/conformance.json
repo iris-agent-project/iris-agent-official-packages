@@ -1,0 +1,13 @@
+{
+  "fakes": {
+    "my.1password.com": "fakes/service.py",
+    "my.1password.ca": "fakes/service.py",
+    "my.1password.eu": "fakes/service.py"
+  },
+  "calls": {},
+  "store": {
+    "login": "kiqxpfywp6l6o42b7vggz5zawy.xcdp2fse5pvbeta7jsqhedcowq",
+    "key": "helmehtefvp6ceh4y7wbej3uz4.kffq4wb2ignvvp43dt2h4dfqby",
+    "contents": "fakes/service.py"
+  }
+}
