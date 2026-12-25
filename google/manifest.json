@@ -1,7 +1,7 @@
 {
   "id": "google",
-  "version": "0.2.4",
-  "sdk": "0.2",
+  "version": "0.2.5",
+  "sdk": "0.3",
   "name": "Google",
   "maker": "The My Agent Project",
   "summary": "Reads and changes events in Google Calendar and tasks in Google Tasks, with each user's own Google account.",
@@ -148,7 +148,7 @@
       "permission": "google.calendar_read_events",
       "requirements": ["google"],
       "budget": 10,
-      "community": {"role": "asks", "mode": "standing"}
+      "community": {"mode": "standing"}
     },
     {
       "name": "calendar_add_event",
@@ -181,7 +181,7 @@
       "permission": "google.calendar_add_event",
       "requirements": ["google"],
       "budget": 5,
-      "community": {"role": "tasks", "mode": "standing"}
+      "community": {"mode": "standing"}
     },
     {
       "name": "calendar_change_event",
@@ -215,7 +215,7 @@
       "permission": "google.calendar_change_event",
       "requirements": ["google"],
       "budget": 5,
-      "community": {"role": "tasks", "mode": "standing"}
+      "community": {"mode": "standing"}
     },
     {
       "name": "tasks_read_lists",
@@ -254,7 +254,7 @@
       "permission": "google.tasks_read_lists",
       "requirements": ["google"],
       "budget": 10,
-      "community": {"role": "asks", "mode": "standing"}
+      "community": {"mode": "standing"}
     },
     {
       "name": "tasks_read_tasks",
@@ -300,7 +300,7 @@
       "permission": "google.tasks_read_tasks",
       "requirements": ["google"],
       "budget": 10,
-      "community": {"role": "asks", "mode": "standing"}
+      "community": {"mode": "standing"}
     },
     {
       "name": "tasks_add_task",
@@ -331,7 +331,7 @@
       "permission": "google.tasks_add_task",
       "requirements": ["google"],
       "budget": 10,
-      "community": {"role": "tasks", "mode": "standing"}
+      "community": {"mode": "standing"}
     },
     {
       "name": "tasks_change_task",
@@ -364,7 +364,7 @@
       "permission": "google.tasks_change_task",
       "requirements": ["google"],
       "budget": 10,
-      "community": {"role": "tasks", "mode": "standing"}
+      "community": {"mode": "standing"}
     }
   ],
   "program": {"form": "python"}

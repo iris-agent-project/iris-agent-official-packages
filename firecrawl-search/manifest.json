@@ -1,21 +1,25 @@
 {
   "id": "firecrawl-search",
-  "version": "1.0.5",
-  "sdk": "0.1",
+  "version": "1.0.6",
+  "sdk": "0.3",
   "name": "Firecrawl search",
   "maker": "The My Agent Project",
   "summary": "Searches the web and reads pages through Firecrawl, with the account's own key, for heavier use.",
   "kind": "service",
   "provides": "search",
   "reaches": [
-    {"host": "api.firecrawl.dev", "paths": ["/v2/search", "/v2/scrape", "/v2/team/credit-usage"]}
+    {"host": "api.firecrawl.dev", "paths": [
+      {"path": "/v2/search", "methods": ["POST"]},
+      {"path": "/v2/scrape", "methods": ["POST"]},
+      {"path": "/v2/team/credit-usage", "methods": ["GET"]}
+    ]}
   ],
   "requirements": [
     {"id": "firecrawl", "requires": "credential", "kind": "key", "required": true, "moment": "use", "appKey": "none",
      "properties": ["key"], "account": "none", "proof": {"path": "/v2/team/credit-usage"}}
   ],
   "device": [],
-  "account": [],
+  "needs": [],
   "agents": {"limit": "any", "shareKey": true},
   "settings": [],
   "tools": [
@@ -68,7 +72,7 @@
       "permission": "firecrawl-search.web_search",
       "requirements": ["firecrawl"],
       "budget": 10,
-      "community": {"role": "asks", "mode": "standing"}
+      "community": {"mode": "standing"}
     },
     {
       "name": "web_extract",
@@ -116,7 +120,7 @@
       "permission": "firecrawl-search.web_extract",
       "requirements": ["firecrawl"],
       "budget": 10,
-      "community": {"role": "asks", "mode": "standing"}
+      "community": {"mode": "standing"}
     }
   ],
   "program": {"form": "python"}
