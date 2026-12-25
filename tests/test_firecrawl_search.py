@@ -247,7 +247,8 @@ class AsDeclared(unittest.TestCase):
         self.assertEqual(declared["provides"], "search")
         self.assertEqual(declared["program"], {"form": "python"})
         proof = "/v2/team/credit-usage"
-        self.assertEqual(declared["reaches"], [{"host": "api.firecrawl.dev", "paths": ["/v2/search", "/v2/scrape", proof]}])
+        self.assertEqual(declared["reaches"], [{"host": "api.firecrawl.dev", "paths": [
+            {"path": "/v2/search", "methods": ["POST"]}, {"path": "/v2/scrape", "methods": ["POST"]}, {"path": proof, "methods": ["GET"]}]}])
         self.assertEqual([(one["requires"], one["kind"]) for one in declared["requirements"]], [("credential", "key")])
         key = declared["requirements"][0]
         self.assertEqual((key["properties"], key["account"], key["proof"]), (["key"], "none", {"path": proof}))
