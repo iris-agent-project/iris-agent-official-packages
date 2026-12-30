@@ -496,7 +496,7 @@ class Homes(Case):
     def test_a_name_no_home_has(self):
         for name in ("Boat", "Café"):
             with self.subTest(name=name):
-                self.assertRegex(self.check("kitchen", home=name)["notes"][0], "no home that you can use goes by exactly that name")
+                self.assertRegex(self.check("kitchen", home=name)["notes"][0], "none that you can use goes by exactly that name")
         self.assertEqual(self.home.asked, [])
 
 

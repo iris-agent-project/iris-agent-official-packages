@@ -340,7 +340,7 @@ def opened(name):
         raise
 
 
-SEVERAL_HOMES = ("Nothing was looked at or done: you can use more than one home, and this call named none. If the account said which, call again with that "
+SEVERAL_HOMES = ("No home was looked at: you can use more than one, and this call named none. If the account said which, call again with that "
                  "as the home, written as a name: for \"at the cabin\", Cabin. If it didn't, ask which. Never choose one.")
-NO_SUCH_HOME = ("Nothing was looked at or done: no home that you can use goes by exactly that name, capitals included. "
+NO_SUCH_HOME = ("No home was looked at: none that you can use goes by exactly that name, capitals included. "
                 "If only one home is connected, leave the home out. Otherwise ask the account for its name.")
