@@ -330,6 +330,10 @@ class Values(Case):
         said = self.control("turn_on", "light", "Kitchen Corner Lamp", values={"brightness_pct": "30"})
         self.assertEqual((said["outcome"], self.home.acted()), ("nothing-done", []))
 
+    def test_a_value_nobody_can_look_up_isnt_offered(self):
+        self.assertNotIn("profile", str(self.check("kitchen lights")["from_the_home"]["actions"]))
+        self.nothing_done(self.control("turn_on", "light", "Kitchen Lights", values={"profile": "red"}), "no such value")
+
     def test_an_action_that_needs_more_than_words_isnt_offered(self):
         self.nothing_done(self.control("send_command", "vacuum", "Robot Vacuum", values={"command": "x"}), "this extension can't do it")
 
@@ -492,7 +496,7 @@ class Homes(Case):
     def test_a_name_no_home_has(self):
         for name in ("Boat", "Café"):
             with self.subTest(name=name):
-                self.assertRegex(self.check("kitchen", home=name)["notes"][0], "No home that you can use goes by exactly that name")
+                self.assertRegex(self.check("kitchen", home=name)["notes"][0], "no home that you can use goes by exactly that name")
         self.assertEqual(self.home.asked, [])
 
 

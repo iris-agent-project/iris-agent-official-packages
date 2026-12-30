@@ -54,7 +54,8 @@ HOME_REFUSED = NONE_DONE + "Home Assistant didn't take this action with these va
 LOST_ANSWER = ("It isn't known whether this happened: the action was sent once, and Home Assistant's answer didn't come or said that something "
                "went wrong. Say so, with what the home shows now. Don't send it again unless the account asks.")
 UNREAD = "The action was sent, and then the home couldn't be read. It isn't known what it shows now. Say so."
-LEFT_OUT = "Those in left_out can't do this, or can't take one of these values, so nothing was sent to them."
+LEFT_OUT = ("Home Assistant says that those in left_out can't do this, or can't take one of these values, such as a brightness for a lamp that only "
+            "goes on and off. So nothing was sent to them, and trying again won't help.")
 UNAVAILABLE = "Home Assistant can't reach those in unavailable, so nothing was seen to happen there."
 UNCHANGED = "Those in unchanged show the same as before. They were already so, or it didn't happen."
 STILL_MOVING = "What says opening or closing is still moving. Say that, not that it's done."

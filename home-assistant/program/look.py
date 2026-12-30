@@ -33,7 +33,7 @@ LINES = ("Each of short_devices is name | id | state, with the rest left out. Fo
 SHARED = ("Some devices share a name. Act on one only when the account said which. Otherwise ask, by room and not by id. "
           "To learn which is in a room, look with the room's name and this name.")
 SENSITIVE = ("Nothing here can control what says sensitive, such as a lock, a garage door or a script. "
-             "The account does that in Home Assistant itself.")
+             "The account does that in Home Assistant itself. If it asked for other things too, do those now.")
 LIST_REFUSED = "Home Assistant doesn't let the user this home is connected with read what's on a list. Trying again won't help."
 ROOM_REFUSED = "Home Assistant doesn't let the user this home is connected with look by room. Look by a name or a kind."
 MORE_ITEMS = "Only the first %d items of a list are given." % MOST_ITEMS

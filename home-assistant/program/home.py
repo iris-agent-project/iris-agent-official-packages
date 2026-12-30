@@ -65,6 +65,11 @@ def side_of(device):
     return "everyday" if kind in EVERYDAY or kind == "todo" else "sensitive"
 
 
+# A light's profile is the name of a set of values that Home Assistant doesn't
+# list, so an agent can only guess it.
+UNLISTED = frozenset(('profile',))
+
+
 def fields_of(spec):
     """An action's values, those in a group among them. Where one is offered
     on two scales, only percent is kept."""
@@ -73,7 +78,7 @@ def fields_of(spec):
         if not isinstance(field, dict):
             continue
         found.update(fields_of(field) if "fields" in field else {name: field})
-    return {name: field for name, field in found.items() if name + "_pct" not in found}
+    return {name: field for name, field in found.items() if name + "_pct" not in found and name not in UNLISTED}
 
 
 def selector_of(field):
@@ -335,7 +340,7 @@ def opened(name):
         raise
 
 
-SEVERAL_HOMES = ("You can use more than one home, and none was named. Give the home's name, exactly as the account named it in My Agent. "
-                 "If the account didn't say which home, ask. Never choose one.")
-NO_SUCH_HOME = ("No home that you can use goes by exactly that name. If only one home is connected, leave the home out. "
-                "Otherwise ask the account for its name.")
+SEVERAL_HOMES = ("Nothing was looked at or done: you can use more than one home, and this call named none. If the account said which, call again with that "
+                 "as the home, written as a name: for \"at the cabin\", Cabin. If it didn't, ask which. Never choose one.")
+NO_SUCH_HOME = ("Nothing was looked at or done: no home that you can use goes by exactly that name, capitals included. "
+                "If only one home is connected, leave the home out. Otherwise ask the account for its name.")

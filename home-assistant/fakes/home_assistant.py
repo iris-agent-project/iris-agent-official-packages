@@ -71,7 +71,7 @@ SERVICES = {
             "color_name": {"selector": {"select": {"options": NAMES}}, "filter": COLOURS},
             "rgb_color": {"selector": {"color_rgb": None}, "filter": COLOURS},
             "brightness_pct": number(0, 100, "%", filter=DIMS),
-            "advanced_fields": {"collapsed": True, "fields": {"brightness": number(0, 255, filter=DIMS)}}}},
+            "advanced_fields": {"collapsed": True, "fields": {"brightness": number(0, 255, filter=DIMS), "profile": {"selector": {"text": None}}}}}},
         "turn_off": {"target": on("light"), "fields": {}}, "toggle": {"target": on("light"), "fields": {}}},
     "switch": simple("switch", "turn_on", "turn_off", "toggle"),
     "fan": {"turn_on": {"target": on("fan", 32), "fields": {"percentage": number(0, 100, "%", filter={"supported_features": [1]})}},
