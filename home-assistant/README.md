@@ -25,7 +25,7 @@ An agent can see locks, garage doors, gates, valves, alarms, sirens, buttons, sc
 
 ## Connect it
 
-You need a Home Assistant that My Agent can reach, and a user in it.
+You need a Home Assistant that My Agent can reach, and a user in it. The extension was tried with Home Assistant 2026.12.3.
 
 1. An administrator adds the extension to My Agent, and gives and approves your Home Assistant's address, such as `http://homeassistant.local:8123`. Use an address that opens both in your browser and from the machine My Agent runs on.
 2. In My Agent, open **Keys and logins** and choose Home Assistant. Your own Home Assistant's sign-in page opens.
