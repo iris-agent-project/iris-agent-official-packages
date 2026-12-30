@@ -9,7 +9,7 @@ This extension lets your agents check your home and control everyday things in i
 | **Check the home** | Every device your Home Assistant user can read, its rooms, and its to-do lists | Look, and nothing else |
 | **Control everyday things** | Lights, switches, fans, media players, heating and cooling, humidity, vacuums, and to-do lists. Also blinds, curtains, shades, shutters and awnings | Any action Home Assistant has for them. On a to-do list, add an item or tick one off |
 
-You choose which of these each agent gets, and whether it asks you each time.
+You choose which of these each agent gets. An agent that may control everyday things does so without asking you first.
 
 **Caution:** A relay set up as a switch counts as everyday, whatever it opens. If a switch in Home Assistant opens a gate or a door, an agent with **Control everyday things** can open it. To keep it out, change the switch's type to a cover or a lock in Home Assistant.
 
