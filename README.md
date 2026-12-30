@@ -9,6 +9,7 @@ The My Agent Project writes this repository. Each package is one folder:
 | [`1password`](1password/README.md) | 1Password: lets agents use the logins and keys an account keeps in 1Password, and saves new ones there |
 | [`firecrawl-search`](firecrawl-search/manifest.json) | Firecrawl search: the tools `web_search` and `web_extract` through Firecrawl, with the account's own key, for heavier use |
 | [`google`](google/manifest.json) | Google: tools that read and change events in Google Calendar and tasks in Google Tasks, with the account's own Google account |
+| [`home-assistant`](home-assistant/README.md) | Home Assistant: lets agents check an account's home and control everyday things in it, through the account's own Home Assistant |
 
 ## How a package reaches an instance
 
@@ -30,6 +31,12 @@ The `1password` package carries a compiled library, which only the project's own
 
 ```sh
 my-agent-sdk check --official 1password
+```
+
+The `home-assistant` package is made for the next version of the SDK, which no release serves yet:
+
+```sh
+my-agent-sdk check --next home-assistant
 ```
 
 [`build/1password`](build/1password/README.md) says how the library is built, and pins what goes in and what comes out.
