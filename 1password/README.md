@@ -1,6 +1,6 @@
 # 1Password
 
-This extension lets your agents use the logins and keys you keep in 1Password, and saves new ones there. It works through a 1Password service account that you make, and it reaches only the vaults you choose for it.
+This extension lets your agents use the logins and keys you keep in 1Password. It works through a 1Password service account that you make, and it reaches only the vaults you choose for it.
 
 ## What it can and can't reach
 
@@ -25,7 +25,7 @@ To connect your 1Password, follow these steps:
 2. Name it. Leave out the right to make vaults, which the extension doesn't use.
 3. Choose the vaults your agents may use. For each one, open its settings and choose reading and writing.
 
-   With reading alone, your agents can use what's there, and nothing new is saved. You can't change a service account's vaults or permissions later. To change them, make another one.
+   Reading alone is enough for your agents to use what's there. My Agent has no screen that saves to 1Password. You can't change a service account's vaults or permissions later, so with reading alone you'd make another one to save there.
 4. Create the account, and copy its token. 1Password shows the token once.
 5. In My Agent, open **Keys and logins**, choose 1Password, and paste the token as its key.
 
@@ -33,16 +33,13 @@ My Agent tries the token at once and shows the vaults it opened.
 
 **Caution:** the token opens everything in the vaults you chose. Treat it as you would a password.
 
-## What happens when you save or change a login
+## Change a login
 
-- **A new login or key goes to the vault you picked.** 1Password doesn't tell the extension whether it may save in a vault, so you find out at the first save.
-- **A changed password keeps the rest of the item:** the username, one-time code, notes and your own fields. 1Password keeps the old password in the item's history.
-- **An item with a file attached isn't changed.** Neither is one with extra fields saved from a web page's form. Change its password in 1Password.
-- **If you changed the item meanwhile,** nothing is written over it.
+My Agent saves nothing in 1Password and changes nothing there. To add or change a login or a key, use 1Password's own app. My Agent holds what it read for up to an hour, so a change can take that long to reach your agents.
 
 ## Limits at 1Password
 
-1Password limits how often a service account can ask. For individual and family accounts, the limit is 1,000 requests a day across all your service accounts. Signing in takes five requests, listing takes one for each vault and one more, and reading a login takes one. My Agent holds what it read for up to an hour, so it asks less often.
+1Password limits how often a service account can ask. For individual and family accounts, the limit is 1,000 requests a day across all your service accounts. Signing in takes five requests, listing takes one for each vault and one more, and reading a login takes one. Holding what it read keeps My Agent well under it.
 
 ## Disconnect it
 
