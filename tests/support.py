@@ -13,6 +13,7 @@ import os
 import sys
 import unittest
 
+from my_agent_sdk_dev import asked
 from my_agent_sdk_dev import conformance
 from my_agent_sdk_dev import definition
 from my_agent_sdk_dev import fake_component
@@ -56,19 +57,33 @@ def own_fake(folder, path):
         return conformance._own_fake(path, held.read().decode("utf-8"))
 
 
+def served():
+    """Every version of the SDK that a package here may be made for: those a
+    release serves, and the next one, where there is one."""
+    held = definition.load()
+    return held.serves + ([held.next] if held.next is not None else [])
+
+
 class Started(object):
     """A package's program started in a view, behind a stand-in broker, and
-    a client on it. fakes maps each reached host to its fake."""
+    a client on it. fakes maps each reached host to its fake. The address
+    that a package asks its administrator for is given as the conformance run
+    gives it, and its fake is under "address", as in conformance.json."""
 
     def __init__(self, case, folder, fakes):
-        verdict, accepted = package_folder.judge(folder, definition.load())
+        verdict, accepted = package_folder.judge(folder, definition.resolve(None, served()))
         case.assertTrue(verdict["ok"], verdict)
         entries, chosen = accepted
         contents = {entry.path.decode("utf-8"): entry.content() for entry in entries}
         manifest = json.loads(contents["manifest.json"].decode("utf-8"))
-        self.broker = standin_broker.Broker(standin_broker.addresses(manifest), fakes, standin_broker.place_of(manifest), scopes=standin_broker.scopes_of(manifest))
+        given, client = conformance.given_place(manifest), None
+        if given is not None:
+            fakes = {given if host == conformance.ADDRESS else host: fake for host, fake in fakes.items()}
+            client = (conformance.ORIGIN, conformance.RETURN)
+        self.broker = standin_broker.Broker(standin_broker.addresses(manifest, given), fakes, standin_broker.place_of(manifest),
+                                            scopes=standin_broker.scopes_of(manifest, given))
         case.addCleanup(self.broker.close)
-        self.part = fake_component.Component(manifest, self.broker)
+        self.part = fake_component.Component(manifest, self.broker, None if given is None else asked.whole(given), client)
         case.addCleanup(self.part.close)
         # The connection a package with a connected account calls with.
         self.connection = self.part.seed() if self.part.needs else None
@@ -87,6 +102,12 @@ class Started(object):
                                                    "_meta": {"my-agent/call": call}})["result"]
         finally:
             self.part.close_call(call)
+
+    def act(self, act, given=(), **record):
+        """An account's act's answer: its result, or its error. record is what
+        the system issues it with, and given what the act carries."""
+        id = self.part.issue(act, **record)
+        return self.program.ask("my-agent/act", dict(given, act=act, act_id=id))
 
     def logged(self):
         """What the program has logged, once it has ended."""

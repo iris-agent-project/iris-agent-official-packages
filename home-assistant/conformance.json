@@ -1,0 +1,19 @@
+{
+  "fakes": {"address": "fakes/home_assistant.py"},
+  "calls": {
+    "check_the_home": [
+      {},
+      {"words": "kitchen"},
+      {"words": "shopping list"},
+      {"words": "lava lamp"}
+    ],
+    "control_everyday_things": [
+      {"action": "toggle", "kind": "light", "devices": ["Hall Lamp"]},
+      {"action": "turn_on", "kind": "light", "devices": ["Kitchen Lights"], "values": [{"name": "brightness_pct", "value": "30"}]},
+      {"action": "close_cover", "kind": "cover", "devices": ["cover.living_room_blinds"]},
+      {"action": "add_item", "kind": "todo", "devices": ["Shopping List"], "values": [{"name": "item", "value": "Eggs"}]},
+      {"action": "turn_off", "kind": "light", "every_one": true},
+      {"action": "unlock", "kind": "lock", "devices": ["Front Door"]}
+    ]
+  }
+}
