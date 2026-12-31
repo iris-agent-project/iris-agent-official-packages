@@ -6,9 +6,9 @@ Tailscale is a private network between your devices. My Agent joins it as one mo
 
 ## What you need
 
-- A Tailscale account. The free plan takes 6 people.
+- A Tailscale account. The free plan takes 6 users.
 - The Tailscale app on each phone and computer that connects, signed in and turned on.
-- No other VPN on at the same time, on a phone.
+- On a phone, no other VPN turned on at the same time.
 
 ## Set it up
 
@@ -26,7 +26,7 @@ To let another person in, invite them to your Tailscale network. They install th
 ## What Tailscale can and can't see
 
 - **It can't read what you send.** Your browser and My Agent encrypt it between them, and Tailscale's network encrypts it again.
-- **It learns** who signed this machine in, the machine's name and system, your home's internet address, and which devices connect and when.
+- **It learns** who signed this machine in, the machine's name and operating system, your home's internet address, and which devices connect and when.
 - **The machine's name becomes public.** A certificate's name goes in a public list. The list shows the name and not who owns it, and nobody outside your network can reach it.
 
 ## What it doesn't do
