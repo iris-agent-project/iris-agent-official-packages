@@ -1,10 +1,10 @@
 {
   "id": "tailscale",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "sdk": "0.3",
   "name": "Tailscale",
   "maker": "The My Agent Project",
-  "summary": "Connects you to My Agent from away, through your own Tailscale network.",
+  "summary": "Connects phones and browsers to My Agent away from home, through your Tailscale network.",
   "kind": "network",
   "provides": "none",
   "reaches": [],
@@ -24,11 +24,11 @@
     "names": "ts.net",
     "needs": [
       "The Tailscale app on each phone and computer, signed in and turned on.",
-      "A place in your Tailscale network. The free plan takes 6 people.",
-      "No other VPN on at the same time, on a phone."
+      "A place in your Tailscale network. The free plan takes 6 users.",
+      "On a phone, no other VPN turned on at the same time."
     ],
     "learns": [
-      "Who signed this machine in, its name, and the system it runs.",
+      "Who signed this machine in, its name, and its operating system.",
       "Your home's internet address.",
       "Which devices connect, and when."
     ],
