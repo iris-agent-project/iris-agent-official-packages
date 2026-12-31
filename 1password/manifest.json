@@ -4,7 +4,7 @@
   "sdk": "0.2",
   "name": "1Password",
   "maker": "The My Agent Project",
-  "summary": "Lets your agents use the logins and keys you keep in 1Password, and save new ones there.",
+  "summary": "Lets your agents use the logins and keys you keep in 1Password.",
   "kind": "credential-store",
   "provides": "none",
   "reaches": [

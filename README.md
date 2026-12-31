@@ -6,7 +6,7 @@ The My Agent Project writes this repository. Each package is one folder:
 
 | Folder | Package |
 |---|---|
-| [`1password`](1password/README.md) | 1Password: lets agents use the logins and keys an account keeps in 1Password, and saves new ones there |
+| [`1password`](1password/README.md) | 1Password: lets agents use the logins and keys an account keeps in 1Password |
 | [`firecrawl-search`](firecrawl-search/manifest.json) | Firecrawl search: the tools `web_search` and `web_extract` through Firecrawl, with the account's own key, for heavier use |
 | [`google`](google/manifest.json) | Google: tools that read and change events in Google Calendar and tasks in Google Tasks, with the account's own Google account |
 | [`home-assistant`](home-assistant/README.md) | Home Assistant: lets agents check an account's home and control everyday things in it, through the account's own Home Assistant |
