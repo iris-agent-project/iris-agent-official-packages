@@ -10,6 +10,7 @@ The My Agent Project writes this repository. Each package is one folder:
 | [`firecrawl-search`](firecrawl-search/manifest.json) | Firecrawl search: the tools `web_search` and `web_extract` through Firecrawl, with the account's own key, for heavier use |
 | [`google`](google/manifest.json) | Google: tools that read and change events in Google Calendar and tasks in Google Tasks, with the account's own Google account |
 | [`home-assistant`](home-assistant/README.md) | Home Assistant: lets agents check an account's home and control everyday things in it, through the account's own Home Assistant |
+| [`tailscale`](tailscale/README.md) | Tailscale: lets the people of an instance reach it from away, through their own Tailscale network |
 
 ## How a package reaches an instance
 
@@ -27,10 +28,11 @@ You check a package with the My Agent SDK's conformance run, which proves the pa
 my-agent-sdk check firecrawl-search
 ```
 
-The `1password` package carries a compiled library, which only the project's own packages may. Check it on Linux, and say it's the project's:
+The `1password` and `tailscale` packages carry a compiled library, which only the project's own packages may. Check them on Linux, and say they're the project's:
 
 ```sh
 my-agent-sdk check --official 1password
+my-agent-sdk check --official tailscale
 ```
 
 The `home-assistant` package is made for the next version of the SDK, which no release serves yet:
@@ -39,7 +41,7 @@ The `home-assistant` package is made for the next version of the SDK, which no r
 my-agent-sdk check --next home-assistant
 ```
 
-[`build/1password`](build/1password/README.md) says how the library is built, and pins what goes in and what comes out.
+[`build/1password`](build/1password/README.md) and [`build/tailscale`](build/tailscale/README.md) say how each library is built, and pin what goes in and what comes out.
 
 The tests in `tests/` go further than the run: they test each package's program and each of its fakes, and run each package's conformance run. They aren't part of any package. To run them, run this command from the repository's top with the release's Python, 3.14, and the SDK installed:
 
